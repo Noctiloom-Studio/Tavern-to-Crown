@@ -75,3 +75,40 @@
   border-radius: 2px;
   box-shadow: 1px 1px #231820;
 }
+
+/* The illustrated atlas uses equal square cells, with the tall cards centered in theirs. */
+.hd-surfaces #g-mines .mgrid .tile {
+  --tile-position: 0%;
+  background: url("../assets/objets-tables-hd.webp") var(--tile-position) 0% / 300% 200% no-repeat;
+  background-color: #1c1724;
+}
+.hd-surfaces #g-mines .mgrid .tile[data-tile=gem] { --tile-position: 50%; }
+.hd-surfaces #g-mines .mgrid .tile[data-tile=mine] { --tile-position: 100%; }
+.hd-surfaces #g-blackjack .felt .pc {
+  isolation: isolate;
+  overflow: hidden;
+  background: #e6d2a4;
+}
+.hd-surfaces #g-blackjack .felt .pc.back { background: #57333f; }
+.hd-surfaces #g-blackjack .felt .pc::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 82px;
+  aspect-ratio: 1;
+  background: url("../assets/objets-tables-hd.webp") 0% 100% / 300% 200% no-repeat;
+  image-rendering: pixelated;
+}
+.hd-surfaces #g-blackjack .felt .pc.back::before { background-position: 50% 100%; }
+#g-blackjack .pc .court-suit { position: absolute; width: 11px; height: 11px; top: 16px; left: 5px; }
+.hd-surfaces #g-blackjack .felt .pc::before { transform: translate(-2.5px,5.5px); }
+.hd-surfaces #g-blackjack .felt .pc.back::before { transform: translateY(5.5px); }
+#g-blackjack .pc .card-portrait {
+  width: 25px;
+  height: 33px;
+  background: url("../assets/figures-cartes.webp") var(--court-x,0%) center / 300% auto no-repeat;
+  image-rendering: pixelated;
+}
+.card-portrait[data-court="1"] { --court-x:50%; }
+.card-portrait[data-court="2"] { --court-x:100%; }
+#g-blackjack .pc .court-suit { top:15px;left:5px;width:9px;height:9px; }

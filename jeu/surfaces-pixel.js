@@ -88,8 +88,8 @@ const tableArt = (() => {
 
   function forgeBoard(width, height) {
     const canvas = document.createElement('canvas');
-    canvas.width=width;canvas.height=height;
-    const ctx=canvas.getContext('2d');
+    canvas.width=width*2;canvas.height=height*2;
+    const ctx=canvas.getContext('2d');ctx.scale(2,2);
     const wood=['#513329','#64402c','#50312c','#72492f','#573729'];
     ctx.fillStyle='#262025';ctx.fillRect(0,0,width,height);
     for(let i=0,x=5;x<width-5;i++,x+=31){
@@ -100,6 +100,13 @@ const tableArt = (() => {
         const offset=(i*17+y*3)%17;
         ctx.fillStyle='#3d2828';ctx.fillRect(x+5+offset,y,1,7+(i+y)%8);
         ctx.fillStyle='#835538';ctx.fillRect(x+6+offset,y+1,1,5);
+        for(let segment=0;segment<3;segment++){
+          const grainX=x+6+((offset+segment*5)%20);
+          const grainY=y+segment*3;
+          ctx.fillStyle=segment===1?'#80573e':'#48312c';
+          ctx.fillRect(grainX,grainY,.5,2+(i+y+segment)%7);
+          ctx.fillRect(grainX+.5,grainY+2,.5,2);
+        }
       }
     }
     for(let y=29;y<254;y+=3){
@@ -110,6 +117,13 @@ const tableArt = (() => {
     for(const y of [5,height-10]){
       ctx.fillStyle='#342628';ctx.fillRect(5,y,width-10,5);
       ctx.fillStyle='#bb8a55';ctx.fillRect(7,y,width-14,1);
+    }
+    for(const x of [10,width-18])for(const y of [12,98,184,height-26]){
+      ctx.fillStyle='#2c2327';ctx.fillRect(x-1,y,9,10);
+      ctx.fillStyle='#906747';ctx.fillRect(x,y,7,8);
+      ctx.fillStyle='#dbb77c';ctx.fillRect(x+.5,y+.5,6,1);
+      ctx.fillStyle='#543c34';ctx.fillRect(x+2,y+3,3,3);
+      ctx.fillStyle='#c19a67';ctx.fillRect(x+2,y+3,1,1);
     }
     return canvas;
   }
@@ -122,5 +136,18 @@ const tableArt = (() => {
     ctx.fillStyle='#73503d';ctx.fillRect(left+2,top+5,4,1);
   }
 
-  return {tile,card,forgeBoard,brassPeg};
+  function brassBall(ctx,x,y){
+    const left=Math.round(x*2)/2-5,top=Math.round(y*2)/2-5;
+    pixels(ctx,[
+      '...SSSS...','..SYYYYS..','.SYWWYYYS.','SYWWYYYYDS','SYWYYYYDDS',
+      'SYYYYYDDDS','SYDDDDDDDS','.SDDDDDS..','..SSSSS...'
+    ],{S:'#34272a',Y:'#ce9c51',W:'#f8d888',D:'#9e692f'},left,top);
+    ctx.fillStyle='#fce7a8';ctx.fillRect(left+3.5,top+2.5,1.5,1);
+  }
+
+  return {tile,card,forgeBoard,brassPeg,brassBall};
 })();
+
+const illustratedObjects=new Image();
+illustratedObjects.addEventListener('load',()=>document.body.classList.add('hd-surfaces'),{once:true});
+illustratedObjects.src=new URL('../assets/objets-tables-hd.webp',document.currentScript.src);

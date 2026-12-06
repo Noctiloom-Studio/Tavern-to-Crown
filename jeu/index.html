@@ -338,7 +338,7 @@ footer{font-size:16px}
     <!-- PLINKO -->
     <section class="game" id="g-plinko">
       <div class="play pbox">
-        <canvas id="pl-cv" width="260" height="316"></canvas>
+        <canvas id="pl-cv" width="520" height="632"></canvas>
         <div class="msg" id="pl-msg">Lâchez une bille et regardez-la rebondir.</div>
       </div>
       <aside class="ctrl pbox">
@@ -397,7 +397,7 @@ footer{font-size:16px}
     <!-- ROULETTE -->
     <section class="game" id="g-roulette">
       <div class="play pbox">
-        <div class="rl-top"><canvas id="rl-cv" width="140" height="140"></canvas><div id="rl-n">-</div></div>
+        <div class="rl-top"><canvas id="rl-cv" width="280" height="280"></canvas><div id="rl-n">-</div></div>
         <div class="hist" id="rl-hist" aria-label="Derniers numéros"></div>
         <div class="msg" id="rl-msg">Posez vos pièces sur le tapis, puis lancez la bille.</div>
         <div class="rtab"><div class="rt" id="rl-table" aria-label="Tapis de roulette"></div></div>
@@ -786,13 +786,14 @@ $('#pl-bet').innerHTML=betHTML('bet-plinko',10);
 const PLM={low:[6,2,1.4,1.1,1,.5],med:[14,4,2.3,1.3,.7,.3],high:[50,10,3.2,1.1,.2,.2]};
 const plMults=r=>{const a=PLM[r];return [...a,...a.slice(0,5).reverse()]};
 const PL={W:260,H:316,sx:22,dy:24,y0:36,balls:[],flash:{},hit:{},raf:0,last:0};
-const plc=$('#pl-cv'),px=plc.getContext('2d');px.imageSmoothingEnabled=false;
+const plc=$('#pl-cv'),px=plc.getContext('2d');
+px.scale(plc.width/PL.W,plc.height/PL.H);px.imageSmoothingEnabled=false;
 const pegXY=(s,j)=>[PL.W/2+(j-s/2)*PL.sx,PL.y0+s*PL.dy];
 function plColor(m){return m>=10?'#c86f61':m>=3?'#d59462':m>=1.2?'#e1ba76':m>=1?'#b0b587':'#918782'}
 const forgeBoard=tableArt.forgeBoard(PL.W,PL.H);
 function plDraw(){
-  const {W}=PL;
-  px.drawImage(forgeBoard,0,0);
+  const {W,H}=PL;
+  px.drawImage(forgeBoard,0,0,W,H);
   for(let row=0;row<10;row++)for(let col=0;col<=row;col++){
     const [x,y]=pegXY(row,col);
     tableArt.brassPeg(px,x,y,PL.hit[row+','+col]>0);
@@ -801,7 +802,7 @@ function plDraw(){
   ml.forEach((m,k)=>{const x=W/2+(k-5)*PL.sx,y=PL.y0+10*PL.dy-2,f=PL.flash[k]>0;px.fillStyle=f?'#fff':plColor(m);px.fillRect(Math.round(x-10),y,20,18+(f?3:0));px.fillStyle='rgba(255,255,255,.4)';px.fillRect(Math.round(x-10),y,20,2);px.fillStyle='rgba(0,0,0,.3)';px.fillRect(Math.round(x-10),y+16+(f?3:0),20,2);
     px.fillStyle='#07030f';px.fillText(String(m),Math.round(x),y+10)});
   PL.balls.forEach(b=>{(b.tr||[]).forEach((q,k,a)=>{px.globalAlpha=(k+1)/a.length*.35;px.fillStyle='#ffd23f';const z=2+Math.round(k/a.length*3);px.fillRect(Math.round(q[0]-z/2),Math.round(q[1]-z/2),z,z)});px.globalAlpha=1;
-    px.fillStyle='rgba(0,0,0,.35)';px.fillRect(Math.round(b.x-4),Math.round(b.y-2),9,9);px.drawImage(SP.coin,Math.round(b.x-5),Math.round(b.y-5),10,10)})}
+    tableArt.brassBall(px,b.x,b.y)})}
 function plStep(now){const dt=Math.min(.05,(now-PL.last)/1000);PL.last=now;
   for(const k in PL.flash)if((PL.flash[k]-=dt)<=0)delete PL.flash[k];for(const k in PL.hit)if((PL.hit[k]-=dt)<=0)delete PL.hit[k];
   PL.balls=PL.balls.filter(b=>{b.t+=dt;let d=b.i===0?.3:.2;
@@ -894,7 +895,7 @@ felt.style.setProperty('--card-face',`url("${tableArt.card(false)}")`);
 felt.style.setProperty('--card-back',`url("${tableArt.card(true)}")`);
 const suits=['pique','cœur','trèfle','carreau'];
 const cardH=(c,hid)=>hid?'<div class="pc back" role="img" aria-label="Carte cachée"></div>':
-  `<div class="pc ${c.s===1||c.s===3?'r':''}" role="img" aria-label="${RK[c.r]} de ${suits[c.s]}"><b class="card-rank">${RK[c.r]}</b>${im(SU[c.s],'card-suit')}<b class="card-rank mirrored" aria-hidden="true">${RK[c.r]}</b></div>`;
+  `<div class="pc ${c.s===1||c.s===3?'r':''}" role="img" aria-label="${RK[c.r]} de ${suits[c.s]}"><b class="card-rank">${RK[c.r]}</b>${c.r>=10?`<span class="card-portrait" data-court="${c.r-10}" aria-hidden="true"></span>`:''}${im(SU[c.s],c.r>=10?'card-suit court-suit':'card-suit')}<b class="card-rank mirrored" aria-hidden="true">${RK[c.r]}</b></div>`;
 let BJ={on:false,bet:0,p:[],d:[],busy:false};
 function bjRender(hide){
   $('#bj-d').innerHTML=BJ.d.map((c,i)=>cardH(c,hide&&i===1)).join('');
@@ -957,40 +958,52 @@ $('#rl-again').onclick=()=>{if(!RL.last){toast('Aucune mise précédente');retur
   const t=Object.values(RL.last).reduce((a,b)=>a+b,0);if(t>S.bal){toast('Pas assez de pièces pour rejouer');return}
   RL.bets=Object.assign({},RL.last);RL.stack=Object.entries(RL.bets);RL.hit=-1;rlRender()};
 /* roue en pixels */
-const RLS=140,RLC=$('#rl-cv'),rlx=RLC.getContext('2d'),RLA=Math.PI*2/37,RPR=new Float32Array(RLS*RLS),RPA=new Float32Array(RLS*RLS);
-for(let y=0;y<RLS;y++)for(let x=0;x<RLS;x++){const dx=x+.5-RLS/2,dy=y+.5-RLS/2;RPR[y*RLS+x]=Math.hypot(dx,dy);RPA[y*RLS+x]=Math.atan2(dy,dx)}
+const RLC=$('#rl-cv'),RLS=RLC.width,RL_SCALE=RLS/140,rlx=RLC.getContext('2d'),RLA=Math.PI*2/37,RPR=new Float32Array(RLS*RLS),RPA=new Float32Array(RLS*RLS);
+for(let y=0;y<RLS;y++)for(let x=0;x<RLS;x++){const dx=x+.5-RLS/2,dy=y+.5-RLS/2;RPR[y*RLS+x]=Math.hypot(dx,dy)/RL_SCALE;RPA[y*RLS+x]=Math.atan2(dy,dx)}
 const RLCOL={red:[138,48,53],black:[34,28,32],green:[45,103,76]};
 const rimColors=[[56,38,38],[99,62,43],[158,108,60],[205,155,88],[93,59,48],[41,34,40]];
 function rlDraw(rot,ball){
   const img=rlx.createImageData(RLS,RLS),d=img.data;
+  const rotation=rot%(Math.PI*2);
   for(let i=0;i<RLS*RLS;i++){
     const r=RPR[i];
     if(r>68)continue;
-    const a=RPA[i],segment=((a-rot+Math.PI*2)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)/RLA;
-    let color;
+    const a=RPA[i],segment=((a-rotation+4*Math.PI)%(Math.PI*2))/RLA;
+    let color,depth=1;
     if(r>66)color=rimColors[0];
-    else if(r>63)color=rimColors[2];
-    else if(r>60)color=rimColors[3];
+    else if(r>65)color=rimColors[2];
+    else if(r>63){
+      const inlay=Math.abs(Math.sin(a*24))<.32;
+      color=inlay?[237,185,111]:rimColors[1];
+    }
+    else if(r>61.5)color=rimColors[3];
+    else if(r>60)color=[111,70,48];
+    else if(r>58.5)color=[217,167,105];
     else if(r>55)color=rimColors[4];
     else if(r>51)color=rimColors[0];
     else if(r>39){
-      color=segment%1<.10?rimColors[3]:RLCOL[rcolor(RORDER[Math.floor(segment)%37])];
+      const division=segment%1;
+      color=division<.10?rimColors[3]:RLCOL[rcolor(RORDER[Math.floor(segment)%37])];
+      if(division>.12&&division<.91&&(r>49.5||r<40.5))depth=.75;
     }else if(r>36)color=rimColors[3];
     else if(r>31)color=rimColors[1];
     else {
       const spoke=Math.abs(Math.sin((a-rot)*2))<.17;
-      color=r<7?[240,206,143]:r<10?rimColors[2]:spoke?rimColors[3]:r>25?rimColors[4]:rimColors[1];
+      const carving=Math.floor(r+Math.sin(a*6)*.9)%5===0;
+      color=r<4?[248,223,171]:r<7?[202,149,82]:r<10?rimColors[2]:
+        spoke?rimColors[3]:r>25?rimColors[4]:carving?[117,78,56]:rimColors[1];
     }
-    const shade=a>-2.9&&a<-.4?1.12:a>.45&&a<2.8?.83:1;
+    const shade=(a>-2.9&&a<-.4?1.12:a>.45&&a<2.8?.83:1)*depth;
     const offset=i*4;
     d[offset]=color[0]*shade;d[offset+1]=color[1]*shade;d[offset+2]=color[2]*shade;d[offset+3]=255;
   }
   rlx.putImageData(img,0,0);
   if(ball){
-    const x=Math.round(RLS/2+Math.cos(ball.a)*ball.r),y=Math.round(RLS/2+Math.sin(ball.a)*ball.r);
-    rlx.fillStyle='#211922';rlx.fillRect(x-3,y-2,7,7);
-    rlx.fillStyle='#c9a981';rlx.fillRect(x-2,y-2,5,5);
-    rlx.fillStyle='#fdf0c9';rlx.fillRect(x-2,y-2,3,2);
+    const x=Math.round(RLS/2+Math.cos(ball.a)*ball.r*RL_SCALE),y=Math.round(RLS/2+Math.sin(ball.a)*ball.r*RL_SCALE);
+    rlx.fillStyle='#211922';rlx.fillRect(x-5,y-3,11,11);
+    rlx.fillStyle='#ac8868';rlx.fillRect(x-4,y-4,9,9);
+    rlx.fillStyle='#e7cda5';rlx.fillRect(x-3,y-4,6,7);
+    rlx.fillStyle='#fff0cc';rlx.fillRect(x-3,y-3,4,3);
   }
 }
 rlDraw(0);
