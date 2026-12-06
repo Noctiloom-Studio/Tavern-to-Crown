@@ -1,4 +1,4 @@
-/* Each banner shows a central crop of a square cell in the atmosphere atlas. */
+/* The atlas contains two columns of four panoramic banners. */
 #table-bar {
   position: relative;
   isolation: isolate;
@@ -28,19 +28,16 @@
 .scene-art {
   position: absolute;
   width: 100%;
-  aspect-ratio: 1;
-  top: var(--scene-focus,50%);
-  transform: translateY(calc(-1 * var(--scene-focus,50%)));
+  aspect-ratio: 3;
+  top: 50%;
+  transform: translateY(-50%);
   image-rendering: pixelated;
-  background: url("../assets/decors-pixel.webp") var(--scene-x,0%) var(--scene-y,0%)/400% 200% no-repeat;
+  background: url("../assets/bandeaux-tables-hd.webp") var(--scene-x,0%) var(--scene-y,0%)/200% 400% no-repeat;
 }
-[data-scene=dice], [data-scene=roulette] { --scene-x:33.3333%; }
-[data-scene=plinko], [data-scene=slots] { --scene-x:66.6667%; }
-[data-scene=blackjack] { --scene-x:100%; }
-[data-scene=dice], [data-scene=blackjack] { --scene-focus:73%; }
-[data-scene=roulette] { --scene-focus:64%; }
-[data-scene=crash] { --scene-focus:57%; }
-[data-scene=crash], [data-scene=roulette], [data-scene=slots] { --scene-y:100%; }
+[data-scene=dice], [data-scene=blackjack], [data-scene=roulette], [data-scene=tavern] { --scene-x:100%; }
+[data-scene=plinko], [data-scene=blackjack] { --scene-y:33.3333%; }
+[data-scene=crash], [data-scene=roulette] { --scene-y:66.6667%; }
+[data-scene=slots], [data-scene=tavern] { --scene-y:100%; }
 .table-caption {
   position: relative;
   z-index: 1;
@@ -163,4 +160,3 @@
 }
 #hall-banner h2,
 #hall-banner .history-link { position: relative; z-index: 1; }
-[data-scene=tavern] { --scene-x:100%; --scene-y:100%; }
