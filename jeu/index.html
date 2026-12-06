@@ -243,20 +243,21 @@ input[type=number],select{font-size:16px;padding:10px 6px}
 footer{font-size:16px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="../prototype/arcade.css"><link rel="stylesheet" href="medieval.css?v=compte-1"><link rel="stylesheet" href="tables.css"><link rel="stylesheet" href="scenes.css"><link rel="stylesheet" href="surfaces-pixel.css"><link rel="stylesheet" href="reels.css?v=symboles-2"><link rel="stylesheet" href="ateliers.css">
+<link rel="stylesheet" href="../prototype/arcade.css"><link rel="stylesheet" href="medieval.css?v=compte-1"><link rel="stylesheet" href="tables.css"><link rel="stylesheet" href="scenes.css"><link rel="stylesheet" href="surfaces-pixel.css"><link rel="stylesheet" href="reels.css?v=symboles-2"><link rel="stylesheet" href="ateliers.css"><link rel="stylesheet" href="interface-hd.css">
 </head>
 <body>
 
 
 <div class="arcade-frame"><div class="app">
   <header class="pbox hud">
+    <span class="interface-icon" data-interface-icon="crest" aria-hidden="true"></span>
     <div class="rank"><strong id="rank-name">Sans-titre</strong><small id="rank-progress">0 / 100 renommée</small><progress id="rank-bar" value="0" max="100"></progress><span id="rank-gain"></span></div>
     <div class="purse"><div id="bal-box" class="bal"><img id="coin-img" alt=""><b id="bal">0</b></div><span id="coin-gain"></span>
     <button class="mini" id="refill">+120 pièces</button></div>
   </header>
   <section id="hall">
-    <div class="rooms" id="rooms" aria-label="Salles"></div>
     <div id="hall-banner"><div class="table-scenery" aria-hidden="true"><div class="scene-art"></div></div><h2 id="room-name"></h2><button class="mini history-link" data-route="journal">Historique</button></div>
+    <div class="rooms" id="rooms" aria-label="Salles"></div>
     <nav class="lobby" id="lobby" aria-label="Tables de jeu"></nav>
   </section>
   <div id="table-bar" hidden>
@@ -265,9 +266,11 @@ footer{font-size:16px}
     <div class="table-caption"><span id="table-emblem" class="game-emblem" aria-hidden="true"></span><h2 id="table-title"></h2></div>
   </div>
   <section id="profile" class="pbox profile" hidden>
-    <div class="hero-heading"><h2>Héros</h2><p id="hero-rank"></p></div>
-    <div class="equipment"><img src="../assets/mannequin.webp" alt="Mannequin d’équipement en bois">
-      <div id="equipment-slots"></div></div>
+    <div class="mannequin-stage">
+      <div class="hero-heading"><h2>Mannequin</h2><p id="hero-rank"></p></div>
+      <img src="../assets/mannequin.webp" alt="Mannequin d’équipement en bois">
+    </div>
+    <div id="equipment-slots" role="group" aria-label="Équipements"></div>
     <p id="equipment-effect" role="status"></p>
   </section>
   <section id="options" class="pbox profile" hidden>
@@ -455,7 +458,9 @@ footer{font-size:16px}
   <section id="journal" hidden><div class="log pbox"><span class="lab">Vos 10 derniers coups</span><ul id="log"></ul></div>
   </section>
   <nav class="topnav" aria-label="Navigation principale">
-    <button data-route="">Tables</button><button data-route="profil">Héros</button><button data-route="options">Options</button>
+    <button data-route=""><span class="interface-icon" data-interface-icon="table" aria-hidden="true"></span>Tables</button>
+    <button data-route="profil"><span class="interface-icon" data-interface-icon="helmet" aria-hidden="true"></span>Héros</button>
+    <button data-route="options"><span class="interface-icon" data-interface-icon="cog" aria-hidden="true"></span>Options</button>
   </nav>
 </div></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -676,20 +681,20 @@ const RANKS=[
   {name:'Souverain',min:4200}
 ];
 const ROOMS=[
-  {name:'Taverne',min:0,games:[['mines','Mines','gem',0,'Révélez les gemmes'],['dice','Dé','die',0,'Choisissez votre seuil'],['plinko','Plinko','coin',100,'La bille de la forge']]},
-  {name:'Maison des guildes',min:300,games:[['blackjack','Blackjack','suitH',300,'Affrontez le croupier'],['crash','Feu follet','gem',300,'Encaissez avant l’extinction']]},
-  {name:'Cour royale',min:650,games:[['roulette','Roulette','chip',650,'Faites tourner la roue'],['slots','Rouleaux runiques','crown',650,'Alignez les symboles']]}
+  {name:'Taverne',label:'Taverne',min:0,games:[['mines','Mines','gem',0,'Révélez les gemmes'],['dice','Dé','die',0,'Choisissez votre seuil'],['plinko','Plinko','coin',100,'La bille de la forge']]},
+  {name:'Maison des guildes',label:'Guildes',min:300,games:[['blackjack','Blackjack','suitH',300,'Affrontez le croupier'],['crash','Feu follet','gem',300,'Encaissez avant l’extinction']]},
+  {name:'Cour royale',label:'Cour',min:650,games:[['roulette','Roulette','chip',650,'Faites tourner la roue'],['slots','Rouleaux runiques','crown',650,'Alignez les symboles']]}
 ];
 const GAMES=ROOMS.flatMap(room=>room.games);
 const rankOf=fame=>{const index=RANKS.findLastIndex(rank=>rank.min<=fame);return {...RANKS[index],index}};
 let roomIndex=0;
 function renderHall(){
   if(S.fame<ROOMS[roomIndex].min)roomIndex=0;
-  $('#rooms').innerHTML=ROOMS.map((room,i)=>`<button class="mini" data-room="${i}" aria-pressed="${i===roomIndex}">${room.name}${S.fame<room.min?' <span aria-label="verrouillé">◆</span>':''}</button>`).join('');
+  $('#rooms').innerHTML=ROOMS.map((room,i)=>`<button class="mini" data-room="${i}" aria-pressed="${i===roomIndex}" aria-label="${room.name}${S.fame<room.min?' · verrouillée':''}">${room.label}${S.fame<room.min?' <span aria-hidden="true">◆</span>':''}</button>`).join('');
   const room=ROOMS[roomIndex];
   $('#room-name').textContent=room.name;
   $('#hall-banner').dataset.scene=['tavern','blackjack','roulette'][roomIndex];
-  $('#lobby').innerHTML=room.games.map(([id,name,,min,desc])=>`<button class="card" data-g="${id}" data-locked="${S.fame<min}"><span class="room-art"><span class="game-emblem" data-emblem="${id}" aria-hidden="true"></span></span><span class="room-text"><b>${name}</b><small>${S.fame<min?'Titre · '+rankOf(min).name:desc}</small></span><span class="card-state" aria-hidden="true">${S.fame<min?'<span class="game-emblem" data-emblem="lock"></span>':'›'}</span></button>`).join('');
+  $('#lobby').innerHTML=room.games.map(([id,name,,min,desc])=>`<button class="card" data-g="${id}" data-locked="${S.fame<min}"><span class="room-art" aria-hidden="true"></span><span class="room-text"><b>${name}</b><small>${S.fame<min?'Titre · '+rankOf(min).name:desc}</small></span><span class="card-state" aria-hidden="true">${S.fame<min?'<span class="game-emblem" data-emblem="lock"></span>':'›'}</span></button>`).join('');
 }
 $('#rooms').onclick=event=>{
   const button=event.target.closest('[data-room]');
@@ -1197,7 +1202,7 @@ function renderProfile(){
   $('#hero-rank').textContent=next
     ? `Prochain titre · ${next.name} à ${fmt(next.min)}`
     : 'Titre suprême atteint';
-  $('#equipment-slots').innerHTML=EQUIPMENT.map(item=>`<button class="mini slot" data-slot="${item.id}" aria-pressed="${item.id===equippedSlot}">${S.equipment[item.id]?im(item.icon):'<span class="slot-empty">◇</span>'}<span>${item.name}<small>${S.equipment[item.id]?'Équipé':S.fame>=item.min?'Disponible':rankOf(item.min).name}</small></span></button>`).join('');
+  $('#equipment-slots').innerHTML=EQUIPMENT.map(item=>`<button class="mini slot" data-slot="${item.id}" aria-pressed="${item.id===equippedSlot}"><span class="interface-icon" data-interface-icon="${item.id}" aria-hidden="true"></span><span>${item.name}<small>${S.equipment[item.id]?'Équipé':S.fame>=item.min?'Disponible':rankOf(item.min).name}</small></span></button>`).join('');
   const item=EQUIPMENT.find(item=>item.id===equippedSlot);
   const effect=$('#equipment-effect');
   effect.innerHTML=`<strong>${item.item}</strong><br>${item.effect}${item.min&&S.fame>=item.min?` <button class="mini" id="equip-item">${S.equipment[item.id]?'Retirer':'Équiper'}</button>`:''}`;

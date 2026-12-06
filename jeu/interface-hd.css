@@ -1,0 +1,133 @@
+/* Shared HUD and navigation. */
+.interface-icon {
+  display:block;
+  flex:none;
+  width:var(--interface-size,26px);
+  aspect-ratio:1;
+  background:url("../assets/icones-interface-hd.webp") var(--interface-x,0%) var(--interface-y,0%)/400% 200% no-repeat;
+  image-rendering:pixelated;
+}
+[data-interface-icon=table],[data-interface-icon=gants]{--interface-x:33.3333%}
+[data-interface-icon=helmet],[data-interface-icon=broche]{--interface-x:66.6667%}
+[data-interface-icon=cog]{--interface-x:100%}
+[data-interface-icon=tenue],[data-interface-icon=gants],[data-interface-icon=broche]{--interface-y:100%}
+.hud.pbox { grid-template-columns:auto minmax(0,1fr) auto; gap:7px; padding:6px 9px; }
+.hud>.interface-icon { --interface-size:38px; }
+.hud .rank { grid-template-columns:minmax(0,1fr) auto; align-items:baseline; gap:4px 5px; }
+.hud .rank strong { font-size:clamp(12px,3.8vw,16px); }
+.hud .rank small { font-size:10px; text-align:right; }
+.hud .rank progress { grid-column:1/-1; }
+.purse .bal { border:0; background:none; padding:3px; }
+.topnav { padding:3px; gap:3px; }
+.topnav button {
+  display:grid;place-items:center;gap:1px;
+  min-height:46px;padding:2px 6px 4px;font-size:14px;
+}
+.topnav button[aria-pressed=true] {
+  background:linear-gradient(#424d32,#303a2b);
+  border-color:#a48b56;
+}
+.topnav .interface-icon { --interface-size:23px; }
+
+/* Rooms and illustrated table cards. */
+#hall { display:grid;gap:7px; }
+#hall-banner {
+  align-items:flex-start;min-height:clamp(138px,24dvh,230px);
+  margin:0;padding:10px 11px;border-color:#805940;
+}
+#hall-banner[data-scene=tavern] .scene-art {
+  aspect-ratio:1;
+  background:url("../assets/salles-interface-hd.webp") 0 34%/200% 100% no-repeat;
+  top:44%;transform:translateY(-44%);
+}
+#hall-banner .table-scenery::after { background:linear-gradient(#180e16aa,transparent 58%,#160c1699); }
+#hall-banner h2 { font-size:clamp(25px,6.4vw,36px); }
+#hall-banner .history-link { background:#271a22aa; }
+.rooms { gap:5px; }
+.rooms button {
+  min-height:36px;font-size:15px;
+  background:linear-gradient(#3a2729,#241921);border-color:#795947;
+}
+.rooms button[aria-pressed=true] { background:linear-gradient(#4c5937,#333e2d); border-color:#ae9056; }
+#lobby { gap:6px; }
+#lobby .card {
+  isolation:isolate;grid-template-columns: minmax(0,1fr) 32px;
+  min-height:clamp(66px,13dvh,104px);
+  background:#211720;border-color:#8d674a;
+}
+#lobby .room-art {
+  position:absolute;z-index:-1;overflow:hidden;inset:0;
+  background:none;
+}
+#lobby .room-art::before {
+  content:"";position:absolute;left:0;top:50%;width:100%;aspect-ratio:3;
+  transform:translateY(-50%);
+  background:url("../assets/bandeaux-tables-hd.webp") var(--card-x,0%) var(--card-y,0%)/200% 400% no-repeat;
+  image-rendering:pixelated;
+}
+#lobby .room-art::after {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 22%,#25172385 54%,#201420ec 88%);
+}
+#lobby [data-g=dice],#lobby [data-g=blackjack],#lobby [data-g=roulette] { --card-x:100%; }
+#lobby [data-g=plinko],#lobby [data-g=blackjack] { --card-y:33.3333%; }
+#lobby [data-g=crash],#lobby [data-g=roulette] { --card-y:66.6667%; }
+#lobby [data-g=slots] { --card-y:100%; }
+#lobby .room-text { text-align:right;justify-items:end;padding:7px 4px;text-shadow:0 2px 3px #160d13; }
+#lobby .room-text b { font-size:clamp(19px,5.4vw,27px); }
+#lobby .room-text small { font-size:11px; }
+#lobby .card-state { color:#f1ce96; }
+
+/* The dice and the result share a single open playing surface. */
+#table-bar[data-scene=dice] { min-height:76px; }
+#g-dice .play { padding:0;background:#26191f;border-color:#614531;overflow:hidden; }
+#g-dice .dicebox { padding:8px 11px 6px;gap:5px; }
+#g-dice .dice-result { flex-direction:column;gap:0;padding:0; }
+#g-dice #dice-object { width:clamp(80px,16dvh,142px);height:auto;aspect-ratio:1; }
+#g-dice .die-n { min-width:0;font:700 clamp(38px,8.5vw,53px)/1.02 Georgia,serif; }
+#g-dice .bar { margin-top:5px; }
+#g-dice .ctrl {
+  gap:5px;border-color:#745541;background:#271c23;
+}
+#g-dice .ctrl .btn#dc-go {
+  min-height:40px;
+  background:linear-gradient(#596944,#384932);
+  border-color:#afaa72;
+}
+#g-dice .seg button[aria-pressed=true] { background:#434f35; }
+#g-dice .play .msg { padding-block:4px; }
+
+/* Equipment arranged around a single illustrated workshop. */
+#profile.profile { gap:7px;padding:7px;background:#271d25;border-color:#77523b; }
+.mannequin-stage {
+  display:grid;justify-items:center;gap:3px;
+  min-height:0;padding:7px 8px 4px;
+  border:1px solid #6f503e;
+  background:linear-gradient(#1b1319aa,transparent 45%,#22172166),url("../assets/salles-interface-hd.webp") right center/200% 100% no-repeat #241820;
+  image-rendering:pixelated;
+}
+.mannequin-stage .hero-heading { width:100%;gap:3px 8px; }
+.mannequin-stage h2 { font-size:clamp(20px,5.2vw,27px); }
+.mannequin-stage img { display:block;width:min(64%,235px);height:min(38dvh,350px);object-fit:contain;filter:drop-shadow(0 6px 2px #150b14); }
+#profile #equipment-slots { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px; }
+#profile .slot {
+  grid-template-columns:1fr;justify-items:center;text-align:center;gap:2px;
+  padding:4px 2px;min-height:64px;background:#34232b;
+}
+#profile .slot[aria-pressed=true] { border-color:#c49c64;background:#47352d; }
+#profile .slot .interface-icon { --interface-size:37px; }
+#profile .slot small { margin-top:2px;font-size:10px; }
+#equipment-effect { margin:0;min-height:0;padding:6px;font-size:13px; }
+#equipment-effect .mini { min-height:31px; }
+
+@media(max-height:680px){
+  .hud>.interface-icon{--interface-size:32px}
+  .hud .rank small{font-size:9px}
+  #hall-banner{min-height:126px}
+  #lobby .card{min-height:65px}
+  #table-bar[data-scene=dice]{min-height:59px}
+  #g-dice #dice-object{width:85px}
+  #g-dice .die-n{font-size:34px}
+  #g-dice .ctrl .btn#dc-go{min-height:36px}
+  .mannequin-stage img{height:min(34dvh,207px)}
+}
