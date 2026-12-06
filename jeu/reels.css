@@ -1,0 +1,134 @@
+#g-slots .play {
+  gap: 7px;
+  padding: 8px;
+  background: radial-gradient(ellipse at 50% 40%,#4c3228,#231922 70%);
+}
+#g-slots .machine {
+  position: relative;
+  width: min(100%,328px);
+  max-width: none;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #302021 url("../assets/coffret-runique.webp") center / contain no-repeat;
+  image-rendering: pixelated;
+  box-shadow: 0 3px 4px #160e16b0;
+}
+#g-slots .reels {
+  --reel-inset: 14%;
+  position: absolute;
+  inset: var(--reel-inset);
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: #20141d;
+  box-shadow: 0 0 0 1px #b58b5a;
+}
+#g-slots .reel {
+  position: relative;
+  display: block;
+  background: #382720;
+  min-width: 0;
+  overflow: hidden;
+  border-inline: 1px solid #735438;
+}
+#g-slots .reel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 8px 8px -6px #160d15d9, inset 0 -8px 8px -6px #160d15d9;
+  pointer-events: none;
+}
+#g-slots .reel-strip {
+  position: absolute;
+  inset: 0 0 -33.3333%;
+  display: grid;
+  grid-template-rows: repeat(4,minmax(0,1fr));
+  transform: translateY(var(--reel-y,-25%));
+}
+#g-slots .reel .cell {
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: auto;
+  border: 0;
+  border-bottom: 1px solid #6c4b35;
+  border-radius: 0;
+  background:
+    linear-gradient(90deg,#2c1e1b54,transparent 30% 70%,#2c1e1b54),
+    linear-gradient(180deg,#654831,#4c3428);
+  box-shadow: inset 0 1px #9f795747;
+}
+#g-slots .reel .cell img {
+  width: 85%;
+  height: 85%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+}
+#g-slots .reel.spin .cell img { animation: none; }
+#g-slots .reel .cell.win {
+  animation: none;
+  background: radial-gradient(ellipse,#865c33,#583823);
+  box-shadow: inset 0 0 0 1px #e4b46c;
+}
+#g-slots .reels.done .cell:not(.win) { filter: brightness(.75); }
+#g-slots .pay {
+  width: min(100%,328px);
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 4px;
+}
+#g-slots .pay div {
+  display: grid;
+  grid-template-columns: 24px minmax(0,1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 4px;
+  row-gap: 1px;
+  padding: 3px;
+  background: #281c24;
+  border-color: #785239;
+}
+#g-slots .pay img { grid-row: 1/3; width: 24px; height: 24px; object-fit: contain; }
+#g-slots .pay .payout-label { color: #efd6b9; font: 10px/1.1 system-ui,sans-serif; }
+#g-slots .pay b { margin-left: 0; color: #edbe78; font: 700 11px/1.15 system-ui,sans-serif; }
+#g-slots #slot-go { background: linear-gradient(#80603e,#513729); border-color: #c99b65; }
+@media (max-height:680px) {
+  #g-slots .machine { width: min(100%,248px); }
+  #g-slots .play { gap: 4px; padding: 5px; }
+}
+#g-slots .reels { inset: 15% 13%; }
+.reel-lever {
+  position: absolute;
+  inset: 28% .5% 39% auto;
+  width: 12%;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+}
+.reel-lever:hover:not(:disabled) { box-shadow: inset 0 0 9px #f2bf7366; }
+.reel-lever:disabled { cursor: default; }
+.slot-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.slot-tools .mini { min-height: 31px; }
+#slot-pay-dialog {
+  width: min(calc(100% - 28px),380px);
+  margin: auto;
+  padding: 14px;
+  color: #fff0d6;
+  background: #281d23;
+  border: 1px solid #b1875f;
+  border-radius: 4px;
+  box-shadow: 0 4px #130e14;
+}
+#slot-pay-dialog::backdrop { background: #160e16c9; }
+#slot-pay-dialog h3 { margin-bottom: 10px; font: 700 20px Georgia,serif; }
+#slot-pay-dialog .pay { width: 100%; }
+#slot-pay-dialog p { margin-block: 10px; font: 13px/1.35 system-ui,sans-serif; }
+#slot-pay-dialog form { display: flex; justify-content: end; }
+@media (max-height:680px) {
+  #table-bar[data-scene=slots] { min-height: 70px; }
+}

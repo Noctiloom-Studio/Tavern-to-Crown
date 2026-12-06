@@ -244,7 +244,7 @@ input[type=number],select{font-size:16px;padding:10px 6px}
 footer{font-size:16px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="../prototype/arcade.css"><link rel="stylesheet" href="medieval.css"><link rel="stylesheet" href="tables.css"><link rel="stylesheet" href="scenes.css"><link rel="stylesheet" href="surfaces-pixel.css">
+<link rel="stylesheet" href="../prototype/arcade.css"><link rel="stylesheet" href="medieval.css"><link rel="stylesheet" href="tables.css"><link rel="stylesheet" href="scenes.css"><link rel="stylesheet" href="surfaces-pixel.css"><link rel="stylesheet" href="reels.css">
 </head>
 <body>
 
@@ -285,19 +285,25 @@ footer{font-size:16px}
     <section class="game" id="g-slots">
       <div class="play pbox">
         <div class="machine">
-          <div class="marquee" id="marq"></div>
-          <div class="reels" id="reels"></div>
-          <div class="marquee" id="marq2"></div>
+          <div class="reels" id="reels" aria-label="Trois rouleaux de trois symboles"></div>
+          <button class="reel-lever" id="slot-lever" type="button" aria-label="Actionner le levier des rouleaux"></button>
         </div>
-        <div class="msg" id="slot-msg">Alignez 3 symboles sur l'une des 5 lignes.</div>
-        <div class="pay" id="paytable"></div>
-        <p class="hint">5 lignes actives : la mise est répartie. Deux pièces à gauche paient ×2 la ligne.</p>
+        <div class="msg" id="slot-msg" role="status">Alignez 3 symboles sur l’une des 5 lignes.</div>
       </div>
       <aside class="ctrl pbox">
         <div id="slot-bet"></div>
         <button class="btn pink" id="slot-go">Faire tourner les runes</button>
-        <label class="chk" for="slot-auto"><input type="checkbox" id="slot-auto">Rotation auto</label>
+        <div class="slot-tools">
+          <label class="chk" for="slot-auto"><input type="checkbox" id="slot-auto">Rotation auto</label>
+          <button type="button" class="mini" id="slot-show-pay">Voir les gains</button>
+        </div>
       </aside>
+      <dialog id="slot-pay-dialog" aria-labelledby="slot-pay-title">
+        <h3 id="slot-pay-title">Gains par symbole</h3>
+        <div class="pay" id="paytable"></div>
+        <p>La mise est répartie sur cinq lignes. Deux pièces sur les rouleaux de gauche paient ×2 la ligne.</p>
+        <form method="dialog"><button class="mini" type="submit">Fermer</button></form>
+      </dialog>
     </section>
 
     <!-- MINES -->
@@ -693,38 +699,86 @@ const SYM=[
 const LINES=[[0,0,0],[1,1,1],[2,2,2],[0,1,2],[2,1,0]];
 const pickSym=()=>{let r=Math.random()*100;for(let i=0;i<SYM.length;i++){r-=SYM[i].w;if(r<0)return i}return 0};
 $('#slot-bet').innerHTML=betHTML('bet-slots',10,5);
-$('#marq').innerHTML=$('#marq2').innerHTML='<i></i>'.repeat(14);
-$('#reels').innerHTML=[0,1,2].map(()=>`<div class="reel">${'<div class="cell"><img alt=""></div>'.repeat(3)}</div>`).join('');
-$('#paytable').innerHTML=SYM.slice().reverse().map(s=>`<div title="${s.name}">${im(s.id,'',s.name)}<b>×${s.m}</b></div>`).join('');
-const cellEl=(r,row)=>$$('#reels .reel')[r].children[row];
+const reelMarkup=()=>`<div class="reel"><div class="reel-strip">
+  <div class="cell" aria-hidden="true"><img alt=""></div>
+  ${'<div class="cell"><img alt=""></div>'.repeat(3)}
+</div></div>`;
+$('#reels').innerHTML=reelMarkup().repeat(3);
+$('#paytable').innerHTML=SYM.slice().reverse().map(symbol=>`<div title="${symbol.name}">${im(symbol.id)}
+  <span class="payout-label">${symbol.name}</span><b>×${symbol.m}</b></div>`).join('');
+const reelStrips=$$('#reels .reel-strip');
+const cellEl=(reel,row)=>reelStrips[reel].children[row+1];
 function setSymbol(icon,index){
   const symbol=SYM[index];
   icon.dataset.sprite=symbol.id;
   icon.src=URL_[symbol.id];
   icon.alt=symbol.name;
 }
-function setGrid(g){g.forEach((col,r)=>col.forEach((s,row)=>setSymbol(cellEl(r,row).firstChild,s)))}
-setGrid([[0,1,2],[4,3,5],[1,2,0]]);
+function setReel(reel,values){
+  values.forEach((value,row)=>setSymbol(cellEl(reel,row).firstChild,value));
+}
+[[0,1,2],[4,3,5],[1,2,0]].forEach((values,reel)=>setReel(reel,values));
+
+function rollReel(reel,outcome,cycles){
+  const strip=reelStrips[reel],container=strip.parentElement;
+  const icons=[...strip.querySelectorAll('img')];
+  let values=icons.slice(1).map(icon=>SYM.findIndex(symbol=>symbol.id===icon.dataset.sprite));
+  let cycle=-1;
+  container.classList.add('spin');
+  return new Promise(resolve=>{
+    const start=performance.now();
+    function draw(now){
+      const progress=Math.min(cycles,Math.max(0,(now-start)/95));
+      const current=Math.floor(progress);
+      if(current===cycles){
+        setReel(reel,outcome);
+        strip.style.removeProperty('--reel-y');
+        container.classList.remove('spin');
+        sfx.stop();resolve();return;
+      }
+      while(cycle<current){
+        cycle++;
+        const remaining=cycles-1-cycle;
+        values=[remaining<outcome.length?outcome[remaining]:rnd(SYM.length),...values.slice(0,3)];
+      }
+      if(strip.dataset.cycle!==String(current)){
+        icons.forEach((icon,index)=>setSymbol(icon,values[index]));
+        strip.dataset.cycle=String(current);
+        if(reel===0)sfx.tick();
+      }
+      strip.style.setProperty('--reel-y',`${(progress-current-1)*25}%`);
+      requestAnimationFrame(draw);
+    }
+    delete strip.dataset.cycle;
+    requestAnimationFrame(draw);
+  });
+}
 let spinning=false;
 async function spinSlots(){
   if(spinning)return;const bet=getBet('bet-slots',5);if(!bet)return;
-  spinning=true;$('#slot-go').disabled=true;spend('Machine',bet);
-  $('#reels').classList.remove('done');$$('.cell.win').forEach(c=>c.classList.remove('win'));
-  const m=$('#slot-msg');m.className='msg';m.textContent='Les rouleaux tournent...';
-  const grid=[0,1,2].map(()=>[0,1,2].map(pickSym)),reels=$$('#reels .reel');
-  const timers=reels.map((r,i)=>{r.classList.add('spin');return setInterval(()=>{r.querySelectorAll('img').forEach(icon=>setSymbol(icon,rnd(SYM.length)));if(i===0)sfx.tick()},75)});
-  for(let i=0;i<3;i++){await sleep(700+i*420);clearInterval(timers[i]);reels[i].classList.remove('spin');
-    grid[i].forEach((s,row)=>setSymbol(cellEl(i,row).firstChild,s));sfx.stop()}
-  let total=0;
+  spinning=true;$('#slot-go').disabled=$('#slot-lever').disabled=true;spend('Machine',bet);
+  $('#reels').classList.remove('done');$$('.cell.win').forEach(cell=>cell.classList.remove('win'));
+  const m=$('#slot-msg');m.className='msg';m.textContent='Les rouleaux tournent…';
+  const grid=Array.from({length:3},()=>Array.from({length:3},pickSym));
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)grid.forEach((values,reel)=>setReel(reel,values));
+  else await Promise.all(grid.map((values,reel)=>rollReel(reel,values,7+reel*4)));
+  let total=0,winningLines=0;
   LINES.forEach(L=>{const s=L.map((row,i)=>grid[i][row]);let mult=0;
     if(s[0]===s[1]&&s[1]===s[2])mult=SYM[s[0]].m;else if(s[0]===0&&s[1]===0)mult=2;
-    if(mult){total+=Math.round(bet/5*mult);L.forEach((row,i)=>cellEl(i,row).classList.add('win'))}});
+    if(mult){winningLines++;total+=Math.round(bet/5*mult);L.forEach((row,i)=>cellEl(i,row).classList.add('win'))}});
   $('#reels').classList.add('done');
-  if(total>0){m.className='msg win';m.textContent='GAGNÉ ! +'+fmt(total)+' pièces'}else{m.textContent='Perdu. Retentez votre chance.';$('#reels').classList.remove('done')}
-  settle('Machine',bet,total);spinning=false;$('#slot-go').disabled=false;
+  if(total>0){
+    m.className='msg win';
+    m.textContent=`${winningLines} ${winningLines===1?'ligne gagnante':'lignes gagnantes'} · +${fmt(total)} pièces`;
+  }else{
+    m.textContent='Aucune ligne gagnante.';
+    $('#reels').classList.remove('done');
+  }
+  settle('Machine',bet,total);spinning=false;$('#slot-go').disabled=$('#slot-lever').disabled=false;
   if($('#slot-auto').checked){if(S.bal>=bet){await sleep(900);if($('#slot-auto').checked&&$('#g-slots').classList.contains('on'))spinSlots()}else $('#slot-auto').checked=false}
 }
-$('#slot-go').onclick=spinSlots;
+$('#slot-go').onclick=$('#slot-lever').onclick=spinSlots;
+$('#slot-show-pay').onclick=()=>$('#slot-pay-dialog').showModal();
 
 /* ================= MINES ================= */
 $('#mn-bet').innerHTML=betHTML('bet-mines',10);
