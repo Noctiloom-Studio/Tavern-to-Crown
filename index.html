@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#110d12">
+  <title>Tavern to Crown</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Georgia, serif;
+      color: #fff0d6;
+      background: #100d12;
+      --gold: #c89150;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; overflow: clip; }
+    .title-screen {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      width: min(100%, 56dvh, 480px);
+      height: 100dvh;
+      margin-inline: auto;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+      background: #211718 url("assets/taverne-titre.webp") center / cover no-repeat;
+      box-shadow: 0 0 0 1px #71503d, 0 0 64px #070609;
+    }
+    .title-screen::before {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      content: "";
+      background: linear-gradient(#0b0912b0, transparent 37%, transparent 57%, #120b11c0);
+    }
+    .wordmark {
+      margin: clamp(0px, 3dvh, 27px) 0 0;
+      text-align: center;
+      text-transform: uppercase;
+      font-size: min(clamp(25px, 11vw, 58px), 8dvh);
+      letter-spacing: .03em;
+      line-height: .96;
+      text-shadow: 0 2px #8f522f, 0 4px #24141a, 0 7px 15px #000;
+    }
+    .wordmark span { display: block; }
+    .wordmark .to {
+      margin: .4em 0;
+      color: #f0bf7a;
+      font-size: .28em;
+      letter-spacing: .22em;
+    }
+    .wordmark .to::before, .wordmark .to::after {
+      content: "";
+      display: inline-block;
+      width: 2em;
+      height: 1px;
+      margin: 0 .7em .28em;
+      background: var(--gold);
+    }
+    .menu {
+      grid-row: 3;
+      display: grid;
+      width: min(100%, 300px);
+      gap: 8px;
+      margin-inline: auto;
+    }
+    .menu-action {
+      display: grid;
+      min-height: 46px;
+      place-items: center;
+      padding: 8px 12px;
+      border: 1px solid #9a6d4c;
+      border-radius: 2px;
+      background: linear-gradient(#493022, #251a1b);
+      color: #fff0d6;
+      box-shadow: inset 0 0 0 2px #20141d9c, 0 3px #100b10;
+      font: 700 17px Georgia, serif;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .menu-action.primary {
+      border-color: #dbb977;
+      background: linear-gradient(#47664b, #294035);
+    }
+    .menu-action:hover { filter: brightness(1.17); }
+    :focus-visible { outline: 2px solid #ffdc9b; outline-offset: 3px; }
+    dialog {
+      width: min(calc(100% - 32px), 320px);
+      margin: auto;
+      padding: 20px;
+      border: 1px solid var(--gold);
+      border-radius: 3px;
+      background: #251b20;
+      color: inherit;
+    }
+    dialog::backdrop { background: #100b12ba; }
+    dialog h2 { margin: 0 0 18px; font-size: 24px; }
+    .settings { display: grid; gap: 16px; }
+    .settings label { display: flex; align-items: center; gap: 10px; min-height: 32px; }
+    .settings input { width: 20px; height: 20px; accent-color: #94b788; }
+    .settings p { margin: 0; color: #f0c290; }
+    @media (max-aspect-ratio: 56/100) {
+      .title-screen { width: 100%; }
+    }
+    @media (max-height: 560px) {
+      .title-screen { padding-inline: 8px; }
+      .menu-action { min-height: 38px; font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="title-screen">
+    <h1 class="wordmark"><span>Tavern</span><span class="to">to</span><span>Crown</span></h1>
+    <nav class="menu" aria-label="Menu principal">
+      <a class="menu-action primary" href="prototype/">Jouer</a>
+      <button class="menu-action" id="open-options" type="button">Options</button>
+    </nav>
+  </main>
+  <dialog id="options" aria-labelledby="options-title">
+    <form class="settings" method="dialog">
+      <h2 id="options-title">Options</h2>
+      <label><input id="sound" type="checkbox" checked> Effets sonores</label>
+      <p id="settings-status" role="status" hidden></p>
+      <button class="menu-action" type="submit">Retour</button>
+    </form>
+  </dialog>
+  <script>
+    const saveKey = 'pixel-jackpot';
+    const options = document.querySelector('#options');
+    const sound = document.querySelector('#sound');
+    const status = document.querySelector('#settings-status');
+
+    function readSave() {
+      const save = JSON.parse(localStorage.getItem(saveKey) || 'null');
+      return save && typeof save === 'object' && !Array.isArray(save) ? save : {};
+    }
+
+    document.querySelector('#open-options').addEventListener('click', () => {
+      status.hidden = true;
+      try {
+        sound.checked = readSave().snd !== false;
+        sound.disabled = false;
+      } catch {
+        sound.disabled = true;
+        status.textContent = 'Les réglages enregistrés sont indisponibles.';
+        status.hidden = false;
+      }
+      options.showModal();
+    });
+
+    sound.addEventListener('change', () => {
+      try {
+        localStorage.setItem(saveKey, JSON.stringify({ ...readSave(), snd: sound.checked }));
+      } catch {
+        sound.checked = !sound.checked;
+        status.textContent = 'Le réglage du son n’a pas pu être enregistré.';
+        status.hidden = false;
+      }
+    });
+  </script>
+</body>
+</html>

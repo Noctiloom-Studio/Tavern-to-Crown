@@ -29,4 +29,4 @@ Les mises et gains sont exclusivement virtuels. Ils ne sont ni achetables ni éc
 
 La [maquette visuelle](docs/maquette-tavern-to-crown.webp) sert de référence pour les écrans. Le [prototype d’origine](prototype/index.html), sous le nom Pixel Jackpot Casino, conserve les sept jeux et la présentation portrait sans défilement. Les écrans, la progression et les services décrits ci-dessus restent à intégrer à Tavern to Crown.
 
-Pour lancer le prototype en local, exécuter `python -m http.server 8000` à la racine du dépôt puis ouvrir `http://localhost:8000/prototype/`.
+Pour ouvrir le menu titre, exécuter `python -m http.server 8000` à la racine du dépôt, puis ouvrir `http://localhost:8000/`. **Jouer** ouvre le prototype et **Options** permet de régler les effets sonores.
