@@ -3,7 +3,7 @@
   position: relative;
   isolation: isolate;
   align-items: flex-end;
-  min-height: 92px;
+  min-height: 112px;
   padding: 8px;
   gap: 7px;
   border: 1px solid #9a6f4a;
@@ -14,7 +14,7 @@
 .table-scenery {
   position: absolute;
   overflow: hidden;
-  z-index: -1;
+  z-index: 0;
   inset: 2px;
   border-radius: 2px;
   pointer-events: none;
@@ -23,7 +23,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg,#160e18aa 0 34%,transparent 34%);
+  background: linear-gradient(0deg,#160e1880,transparent 58%);
 }
 .scene-art {
   position: absolute;
@@ -42,6 +42,8 @@
 [data-scene=crash] { --scene-focus:57%; }
 [data-scene=crash], [data-scene=roulette], [data-scene=slots] { --scene-y:100%; }
 .table-caption {
+  position: relative;
+  z-index: 1;
   min-width: 0;
   display: flex;
   align-items: center;
@@ -52,9 +54,11 @@
   border: 1px solid #a17351;
   border-radius: 3px;
 }
-#table-emblem { --emblem-size:30px; }
+#table-emblem { --emblem-size:40px; }
 #table-bar h2 { font-size: clamp(16px,5vw,24px); }
 #table-bar .mini {
+  position: relative;
+  z-index: 1;
   background: #251a21eb;
   border-color: #9c7156;
   min-height: 32px;
@@ -147,8 +151,8 @@
   border-color:#ad8555;
 }
 @media (max-height:680px) {
-  #table-bar { min-height:62px;padding:5px; }
-  #table-emblem { --emblem-size:25px; }
+  #table-bar { min-height:84px;padding:5px; }
+  #table-emblem { --emblem-size:37px; }
   .table-caption { gap:3px; }
   #table-bar h2 { font-size:17px; }
 }
@@ -157,4 +161,6 @@
   isolation: isolate;
   background: #2a1c24;
 }
+#hall-banner h2,
+#hall-banner .history-link { position: relative; z-index: 1; }
 [data-scene=tavern] { --scene-x:100%; --scene-y:100%; }
