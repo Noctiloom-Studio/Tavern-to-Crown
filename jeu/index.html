@@ -257,10 +257,10 @@ footer{font-size:16px}
   </header>
   <section id="hall">
     <div class="rooms" id="rooms" aria-label="Salles"></div>
-    <div id="hall-banner"><h2 id="room-name"></h2><button class="mini" data-route="journal">Historique</button></div>
+    <div id="hall-banner"><h2 id="room-name"></h2><button class="mini history-link" data-route="journal">Historique</button></div>
     <nav class="lobby" id="lobby" aria-label="Tables de jeu"></nav>
   </section>
-  <div id="table-bar" hidden><button class="mini" data-route="">Tables</button><h2 id="table-title"></h2></div>
+  <div id="table-bar" hidden><button class="mini" data-route="">Tables</button><span id="table-emblem" class="game-emblem" aria-hidden="true"></span><h2 id="table-title"></h2></div>
   <section id="profile" class="pbox profile" hidden>
     <h2>Héros</h2>
     <div class="equipment"><img src="../assets/mannequin.webp" alt="Mannequin d’équipement en bois">
@@ -599,7 +599,7 @@ function renderHall(){
   $('#rooms').innerHTML=ROOMS.map((room,i)=>`<button class="mini" data-room="${i}" aria-pressed="${i===roomIndex}">${room.name}${S.fame<room.min?' <span aria-label="verrouillé">◆</span>':''}</button>`).join('');
   const room=ROOMS[roomIndex];
   $('#room-name').textContent=room.name;
-  $('#lobby').innerHTML=room.games.map(([id,name,icon,min,desc])=>`<button class="card" data-g="${id}" data-locked="${S.fame<min}"><span class="room-art">${im(icon)}</span><span class="room-text"><b>${name}</b><small>${S.fame<min?'Titre · '+rankOf(min).name:desc}</small></span></button>`).join('');
+  $('#lobby').innerHTML=room.games.map(([id,name,,min,desc])=>`<button class="card" data-g="${id}" data-locked="${S.fame<min}"><span class="room-art"><span class="game-emblem" data-emblem="${id}" aria-hidden="true"></span></span><span class="room-text"><b>${name}</b><small>${S.fame<min?'Titre · '+rankOf(min).name:desc}</small></span><span class="card-state" aria-hidden="true">${S.fame<min?'<span class="game-emblem" data-emblem="lock"></span>':'›'}</span></button>`).join('');
 }
 $('#rooms').onclick=event=>{
   const button=event.target.closest('[data-room]');
@@ -621,6 +621,7 @@ function show(id){
   $('#table-bar').hidden=!game;
   if(game){
     $('#table-title').textContent=game[1];
+    $('#table-emblem').dataset.emblem=game[0];
     roomIndex=ROOMS.findIndex(room=>room.games.includes(game));
   }
   $$('.game').forEach(section=>section.classList.toggle('on',section.id==='g-'+route));

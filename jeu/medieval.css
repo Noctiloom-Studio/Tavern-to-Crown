@@ -95,3 +95,117 @@ select,input[type=number]{background:#1b1520;color:#ffeed5;padding:6px;border-co
   .hud.pbox,.arcade-frame .app{padding:6px}
   #g-mines .mgrid{max-width:230px}
 }
+
+/* Table emblems share an eight-cell sprite sheet. */
+.game-emblem{
+  display:block;
+  flex:none;
+  width:var(--emblem-size,76px);
+  aspect-ratio:1;
+  background-image:url("../assets/emblemes-tables.webp");
+  background-repeat:no-repeat;
+  background-size:400% 200%;
+  background-position:var(--emblem-x,0%) var(--emblem-y,0%);
+}
+[data-emblem=dice],[data-emblem=roulette]{--emblem-x:33.3333%}
+[data-emblem=plinko],[data-emblem=slots]{--emblem-x:66.6667%}
+[data-emblem=blackjack],[data-emblem=lock]{--emblem-x:100%}
+[data-emblem=crash],[data-emblem=roulette],[data-emblem=slots],[data-emblem=lock]{--emblem-y:100%}
+.arcade-frame .app{
+  background:linear-gradient(180deg,#100d14bb,#18101680 24%,#181016bf 60%,#130e15),url("../assets/taverne-titre.webp") center 48%/cover;
+  padding-inline:10px;
+}
+.hud.pbox{
+  align-items:center;
+  padding:8px 11px;
+  background:linear-gradient(100deg,#2c2025,#24191f);
+  border-color:#795842;
+}
+.rank strong{font-size:16px}
+.rank small{font-size:11px;color:#d9bd9d}
+.rank progress{appearance:none;height:5px;border-radius:4px;overflow:hidden}
+.rank progress::-webkit-progress-bar{background:#140e16}
+.rank progress::-webkit-progress-value{background:#8aa781}
+.rank progress::-moz-progress-bar{background:#8aa781}
+.purse .bal{border:1px solid #6c4d39;background:#1b141b;padding:4px 8px;gap:6px}
+.purse .bal img{width:18px;height:18px}
+.purse .bal b{font-size:16px}
+#hall{
+  border:none;
+  background:none;
+  padding:0;
+}
+.rooms{gap:4px}
+.rooms button{
+  min-height:34px;
+  padding:5px 3px;
+  border-color:#674b43;
+  background:#251b22ee;
+  color:#e7cdb5;
+  font:700 12px Georgia,serif;
+}
+.rooms button[aria-pressed=true]{background:#473027;border-color:#c69162;color:#fff0d6}
+#hall-banner{
+  align-items:end;
+  min-height:105px;
+  padding:10px;
+  margin:7px 0 8px;
+  border:1px solid #7c5845;
+  border-radius:4px;
+  background:linear-gradient(0deg,#1d1319e8,transparent 90%),url("../assets/taverne-titre.webp") center 46%/100% auto no-repeat #2a1c24;
+  box-shadow:0 3px #100c14;
+}
+#hall-banner h2{font-size:clamp(20px,5.7vw,25px)}
+.history-link.mini{min-height:30px;font:650 11px system-ui,sans-serif;background:#231820de}
+#lobby{gap:7px}
+#lobby .card{
+  min-height:80px;
+  grid-template-columns:88px minmax(0,1fr) 32px;
+  align-items:center;
+  border-color:#876144;
+  border-radius:4px;
+  background:linear-gradient(101deg,#231923 23%,#302128 50%,#2a1d24);
+  box-shadow:0 2px #100a12,inset 0 1px #e3aa7520;
+}
+#lobby .card[data-locked=true]{filter:none;border-color:#634f52;background:linear-gradient(101deg,#231923 23%,#29202a)}
+#lobby .card[data-locked=true] .room-art{filter:saturate(.34) brightness(.77)}
+#lobby .card[data-locked=true] b{color:#d1beb1}
+#lobby .room-art{align-self:stretch;background:#231923;box-shadow:inset -1px 0 #825c4533}
+#lobby .room-text{padding:7px 9px;gap:4px}
+#lobby .room-text b{font-size:20px}
+#lobby .room-text small{color:#d5bba8;font-size:12px}
+.card-state{color:#d4a671;text-align:center;font-size:23px}
+.card-state .game-emblem{--emblem-size:25px;margin:auto}
+#table-bar{
+  min-height:39px;
+  padding:3px 6px;
+  border-block-end:1px solid #78523c;
+  background:#1b131ce8;
+}
+#table-bar .mini{min-height:30px}
+#table-emblem{--emblem-size:31px;border-radius:3px}
+#table-bar h2{font-size:21px}
+.topnav{
+  padding:5px;
+  margin-inline:-2px;
+  background:#20161eea;
+  border:1px solid #684c40;
+  border-radius:4px;
+}
+.topnav button{background:#2b1d24;border-color:transparent;min-height:37px;font-size:15px}
+.topnav button[aria-pressed=true]{border-color:#9c724f;background:#483328;color:#fff0d6}
+.profile{background:linear-gradient(#261c24f5,#201921e6);border-color:#815e47}
+#profile{background:radial-gradient(ellipse at 30% 45%,#63412c77,transparent 61%),#251a20}
+#equipment-effect{padding:8px;border-top:1px solid #6e503d}
+.play,.ctrl{background:linear-gradient(160deg,#2d2128,#201921);border-color:#745140}
+.ctrl .stat,.play .stat{background:#1b151d;border-color:#60463e;color:#ffe4bc}
+.msg{color:#ead3ba}
+#g-mines .tile{box-shadow:inset 0 1px #ffffff22,inset 0 -3px #161821}
+#g-dice .play{background:radial-gradient(ellipse at 50% 25%,#544038,#261921 75%)}
+#g-crash .play,#g-plinko .play{background:radial-gradient(ellipse at top,#352539,#1c1720)}
+@media (max-height:650px){
+  #hall-banner{min-height:75px}
+  #lobby .card{min-height:62px;grid-template-columns:68px minmax(0,1fr) 27px}
+  #lobby .room-art .game-emblem{--emblem-size:60px}
+  #lobby .room-text b{font-size:17px}
+}
