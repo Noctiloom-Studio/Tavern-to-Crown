@@ -1,0 +1,156 @@
+/* Each banner shows a central crop of a square cell in the atmosphere atlas. */
+#table-bar {
+  position: relative;
+  isolation: isolate;
+  align-items: flex-end;
+  min-height: 92px;
+  padding: 8px;
+  gap: 7px;
+  border: 1px solid #9a6f4a;
+  border-radius: 4px;
+  background: #2a1c24;
+  box-shadow: inset 0 0 0 2px #18101b80, 0 2px #110c14;
+}
+.table-scenery {
+  position: absolute;
+  overflow: hidden;
+  z-index: -1;
+  inset: 2px;
+  border-radius: 2px;
+  pointer-events: none;
+}
+.table-scenery::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg,#140d17ed, #140e1590 39%, #140e1500 82%), linear-gradient(90deg,#120d15a0,transparent 58%);
+}
+.scene-art {
+  position: absolute;
+  width: 100%;
+  aspect-ratio: 1;
+  top: 50%;
+  transform: translateY(-50%);
+  background: url("../assets/decors-tables.webp") var(--scene-x,0%) var(--scene-y,0%)/400% 200% no-repeat;
+}
+[data-scene=dice], [data-scene=roulette] { --scene-x:33.3333%; }
+[data-scene=plinko], [data-scene=slots] { --scene-x:66.6667%; }
+[data-scene=blackjack] { --scene-x:100%; }
+[data-scene=crash], [data-scene=roulette], [data-scene=slots] { --scene-y:100%; }
+.table-caption {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 2px 6px 2px 2px;
+  background: #221820dc;
+  border: 1px solid #a17351;
+  border-radius: 3px;
+}
+#table-emblem { --emblem-size:30px; }
+#table-bar h2 { font-size: clamp(16px,5vw,24px); }
+#table-bar .mini {
+  background: #251a21eb;
+  border-color: #9c7156;
+  min-height: 32px;
+  white-space: nowrap;
+}
+.game .play, .game .ctrl {
+  position: relative;
+  background-clip: padding-box;
+}
+.game .play::before,
+.game .play::after {
+  position: absolute;
+  z-index: 1;
+  top: 3px;
+  width: 7px;
+  height: 7px;
+  content: "";
+  background: linear-gradient(135deg,#e1bc81 0 20%,#aa7751 20% 55%,#5f433b 55%);
+  pointer-events: none;
+}
+.game .play::before { left: 3px; }
+.game .play::after { right: 3px; transform: scaleX(-1); }
+#g-mines { --table-edge:#81738e; }
+#g-mines .play {
+  background:
+    linear-gradient(45deg, #30283d4d 24%, transparent 25% 75%, #221b29ba 76%),
+    radial-gradient(ellipse at 50% 20%, #44465b, #211d29 76%);
+  background-size: 15px 15px, auto;
+}
+#g-mines .mgrid {
+  border: 3px double #898093;
+  background: #151421;
+  box-shadow: 0 2px 6px #130e1a;
+}
+#g-mines .tile {
+  background:
+    linear-gradient(148deg, transparent 53%, #2d2c3b64 54% 56%, transparent 57%),
+    linear-gradient(38deg, transparent 25%, #22213371 26% 27%, transparent 28%),
+    linear-gradient(135deg, #596075, #36394b 68%, #252735);
+}
+#g-mines .tile.safe { background: radial-gradient(ellipse,#654282,#2d223c 78%); }
+#g-mines .tile.boom { background: radial-gradient(ellipse,#91544d,#452832 78%); }
+#g-dice .play {
+  background:
+    repeating-linear-gradient(2deg, #1d111840 0 1px, transparent 2px 14px),
+    radial-gradient(ellipse at 45% 10%,#876041,#4d3128 75%);
+}
+#g-dice .dice-result { border-bottom: 1px solid #c3956754; padding-bottom: 4px; }
+#g-dice .dice-result .game-emblem {
+  box-shadow: 0 1px 5px #22151a;
+  outline: 1px solid #b78b60;
+  outline-offset: -1px;
+}
+#g-plinko .play {
+  background: repeating-linear-gradient(90deg,#523e35 0 25px,#392b29 25px 27px);
+}
+#g-plinko #pl-cv { border-color:#a47b53; outline:1px solid #261b20; }
+#g-crash .play { background: linear-gradient(140deg,#3b4a46,#242a34 70%); }
+#g-crash .cwrap { border:3px double #889b8b; }
+#g-blackjack .play {
+  background:
+    repeating-linear-gradient(5deg,transparent 0 13px,#29191455 14px 15px),
+    linear-gradient(#68432d,#422822);
+}
+#g-blackjack .felt {
+  background:
+    radial-gradient(#8da08a26 1px,transparent 1px) 0 0/4px 4px,
+    radial-gradient(ellipse at center,#436855,#213a31);
+  border: 3px double #c49a60;
+}
+#g-blackjack .pc.back {
+  background:
+    repeating-linear-gradient(45deg,transparent 0 4px,#cba07451 4px 5px),
+    repeating-linear-gradient(-45deg,#492c36 0 4px,#77474d 4px 5px);
+  border:2px solid #b99668;
+}
+#g-roulette .play {
+  background: repeating-linear-gradient(90deg,#342321 0 26px,#3e2723 27px 28px);
+}
+#g-roulette .rtab {
+  border:3px double #b68b5b;
+  background:radial-gradient(ellipse at 50% 20%,#4a624e,#283e32);
+}
+#g-slots .machine {
+  border:3px double #c2915f;
+  box-shadow:0 2px 4px #251619,inset 0 0 0 2px #382721;
+}
+#g-slots .cell {
+  background:radial-gradient(ellipse at center,#755c42,#4d382f 79%);
+  border-color:#ad8555;
+}
+@media (max-height:680px) {
+  #table-bar { min-height:62px;padding:5px; }
+  #table-emblem { --emblem-size:25px; }
+  .table-caption { gap:3px; }
+  #table-bar h2 { font-size:17px; }
+}
+#hall-banner {
+  position: relative;
+  isolation: isolate;
+  background: #2a1c24;
+}
+[data-scene=tavern] { --scene-x:100%; --scene-y:100%; }
