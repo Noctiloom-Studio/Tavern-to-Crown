@@ -1,0 +1,97 @@
+:root {
+  --bg:#120e14;--panel:#2b201f;--ink:#160f15;--text:#fff1dc;--mute:#c8b3a5;
+  --gold:#e5b97b;--cyan:#ba9ee5;--pink:#cc9168;--neon:#523427;--green:#94c694;
+  --accent:#dfb478;--pf:Georgia,serif;--bf:system-ui,sans-serif;
+}
+html,body{overflow:clip}
+body{background:radial-gradient(ellipse at 50% 20%,#2c252c,#100d12 75%);color:var(--text)}
+body::after{display:none}
+.arcade-frame{
+  width:min(100%,460px);
+  background:#161016;
+  box-shadow:0 0 0 1px #685145,0 0 55px #08060a;
+}
+.arcade-frame .app{min-height:100%;padding:8px;gap:8px;background:linear-gradient(#1b1319aa,#1b1319dd),url("../assets/taverne-titre.webp") center 48%/cover}
+.pbox,.btn,.mini,.tog,select,input[type=number]{border-radius:3px}
+.pbox,.play,.ctrl,.profile{border:1px solid #6c4e3e;background:#261b20;box-shadow:inset 0 0 0 2px #160f155f,0 3px #100c10}
+.hud.pbox{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:8px 10px;background:#261b20;border-color:#785440}
+.rank,.purse{position:relative}
+.rank{display:grid;gap:3px}
+.rank strong{font:700 17px Georgia,serif}
+.rank small{font-size:11px;color:#dac4aa}
+.rank progress{height:6px;width:100%;border:0;accent-color:#91b988;background:#161219}
+.purse .bal{border:0;padding:3px 4px;background:none;color:#f8d59b;font-family:Georgia,serif}
+.purse .bal b{font:700 18px Georgia,serif;min-width:0}
+#rank-gain,#coin-gain{position:absolute;right:2px;bottom:2px;font:700 15px Georgia,serif;color:#ccedae;text-shadow:0 1px 3px #000;pointer-events:none}
+#coin-gain{bottom:-9px;color:#f9cb7d}
+.floating-gain{position:fixed;z-index:65;font:800 21px Georgia,serif;color:#fbd18d;text-shadow:0 2px 3px #130a14;pointer-events:none}
+#hall,#profile,#options,#journal{min-width:0}
+#hall{background:linear-gradient(#24172022,#241720bb),url("../assets/taverne-titre.webp") center 50%/cover;border:1px solid #654637;padding:8px}
+.rooms{display:grid;grid-template-columns:.8fr 1.4fr 1fr;gap:4px}
+.mini,.tog,.rooms button,.topnav button{
+  background:linear-gradient(#3c2a23,#26191d);
+  border:1px solid #89674e;
+  color:#fff0d6;
+  font:700 13px/1.1 Georgia,serif;
+  min-height:36px;
+  padding:7px 8px;
+  text-shadow:0 1px #231415;
+}
+.rooms button[aria-pressed=true],.topnav button[aria-pressed=true],.slot[aria-pressed=true]{border-color:#a5c993;background:#344638;color:#efe9ca}
+.rooms button span{font-size:9px;color:#c89a6b}
+#hall-banner,#table-bar{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#hall-banner{margin-block:10px}
+#hall-banner h2,#table-bar h2,.profile h2{color:#fff0d6;font:700 22px Georgia,serif;text-shadow:0 2px #140b0d}
+#table-bar{justify-content:flex-start}
+#lobby{grid-template-columns:minmax(0,1fr);gap:8px}
+#lobby .card{min-height:74px;grid-template-columns:94px minmax(0,1fr);border:1px solid #9a6d4c;background:linear-gradient(110deg,#3a2326,#211921);border-radius:3px;box-shadow:0 3px #120d16}
+#lobby .room-art{background:radial-gradient(ellipse,#78584255,transparent 72%)}
+#lobby .room-art img{height:62px;width:62px;filter:drop-shadow(0 6px 2px #120b12)}
+#lobby .room-text{padding:10px}
+#lobby .room-text b{font:700 21px Georgia,serif}
+#lobby .room-text small{color:#e2c6af;font:13px system-ui,sans-serif}
+#lobby .card[data-locked=true]{filter:saturate(.35);border-color:#766879;background:#241d29}
+.topnav{margin-top:auto;gap:6px;padding-top:3px}
+.topnav button{min-height:40px;font-size:16px}
+.profile{padding:12px;gap:10px}
+.equipment{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:8px}
+.equipment>img{width:100%;max-height:40dvh;object-fit:contain;filter:drop-shadow(0 8px 7px #130c16)}
+#equipment-slots{display:grid;gap:6px}
+.slot{display:grid;grid-template-columns:25px minmax(0,1fr);gap:6px;align-items:center;text-align:left;min-height:44px}
+.slot img{width:25px;height:25px}
+.slot small{display:block;color:#e6c6ab;font:11px system-ui,sans-serif;margin-top:3px}
+.slot-empty{color:#a18369;font-size:21px;text-align:center}
+#equipment-effect{min-height:46px;color:#edcfad;font-size:14px}
+#equipment-effect .mini{margin-left:3px}
+#options label{display:flex;align-items:center;gap:10px;min-height:35px}
+#options input{accent-color:#91bd8e;width:19px;height:19px}
+#options p{color:#d8bfa7;font-size:13px}
+.title-link{display:grid;place-items:center;text-decoration:none}
+.game.on,.ctrl,.play{gap:6px}
+.ctrl,.play{padding:8px}
+.btn.green,.hero-copy .btn{background:linear-gradient(#54775a,#365241);color:#fff3dc;border-color:#a6be86;text-shadow:0 1px #253c2b}
+.btn.pink{background:linear-gradient(#7a4841,#503034);color:#fff0d6;border-color:#be8865}
+.btn{font:700 16px Georgia,serif;min-height:38px;padding:7px 8px}
+.msg,.hint,.lab,.field label,.stat small{letter-spacing:0}
+.msg{font-size:13px}
+.field label,.lab{font-size:13px}
+select,input[type=number]{background:#1b1520;color:#ffeed5;padding:6px;border-color:#92705a}
+#g-mines .play{background:radial-gradient(ellipse at top,#2d3344,#191921 77%);border-color:#776357;box-shadow:none;padding:8px}
+#g-mines .tile{background:linear-gradient(135deg,#4b5262,#2d303f);border-color:#777587}
+#g-mines .tile.safe{background:#402956;border-color:#9573be}
+#g-mines .tile.boom{background:#753647}
+#g-mines .stat small{font:11px Georgia,serif}
+#g-mines .mgrid{max-width:min(100%,295px)}
+#g-roulette .play{background:#22201e;border:1px solid #8e6e50;padding:6px}
+#g-roulette .rt{gap:2px}
+#g-roulette .rc{min-height:18px;padding:2px;font-size:10px}
+#g-roulette .ctrl{order:0}
+.felt{border-color:#694f3f;background:radial-gradient(ellipse at top,#52715b,#233d35);box-shadow:inset 0 0 0 3px #282520}
+.machine,.reels,.cell{background:#332328;border-color:#695047}
+.cell img{object-fit:contain}
+@media (max-height:600px){
+  #lobby .card{min-height:58px}
+  #lobby .room-art img{width:45px;height:45px}
+  .hud.pbox,.arcade-frame .app{padding:6px}
+  #g-mines .mgrid{max-width:230px}
+}
