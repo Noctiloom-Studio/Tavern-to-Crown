@@ -209,3 +209,5 @@ select,input[type=number]{background:#1b1520;color:#ffeed5;padding:6px;border-co
   #lobby .room-art .game-emblem{--emblem-size:60px}
   #lobby .room-text b{font-size:17px}
 }
+.hero-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px}
+#hero-rank{color:#e2c29f;font-size:12px}

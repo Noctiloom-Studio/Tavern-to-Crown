@@ -266,7 +266,7 @@ footer{font-size:16px}
     <div class="table-caption"><span id="table-emblem" class="game-emblem" aria-hidden="true"></span><h2 id="table-title"></h2></div>
   </div>
   <section id="profile" class="pbox profile" hidden>
-    <h2>Héros</h2>
+    <div class="hero-heading"><h2>Héros</h2><p id="hero-rank"></p></div>
     <div class="equipment"><img src="../assets/mannequin.webp" alt="Mannequin d’équipement en bois">
       <div id="equipment-slots"></div></div>
     <p id="equipment-effect" role="status"></p>
@@ -589,7 +589,13 @@ const RANKS=[
   {name:'Sans-titre',min:0},
   {name:'Habitué',min:100},
   {name:'Favori des guildes',min:300},
-  {name:'Invité de la cour',min:650}
+  {name:'Invité de la cour',min:650},
+  {name:'Chevalier',min:900},
+  {name:'Baron',min:1250},
+  {name:'Comte',min:1700},
+  {name:'Duc',min:2300},
+  {name:'Régent',min:3100},
+  {name:'Souverain',min:4200}
 ];
 const ROOMS=[
   {name:'Taverne',min:0,games:[['mines','Mines','gem',0,'Révélez les gemmes'],['dice','Dé','die',0,'Choisissez votre seuil'],['plinko','Plinko','coin',100,'La bille de la forge']]},
@@ -1047,6 +1053,10 @@ const EQUIPMENT=[
 ];
 let equippedSlot='tenue';
 function renderProfile(){
+  const next=RANKS[rankOf(S.fame).index+1];
+  $('#hero-rank').textContent=next
+    ? `Prochain titre · ${next.name} à ${fmt(next.min)}`
+    : 'Titre suprême atteint';
   $('#equipment-slots').innerHTML=EQUIPMENT.map(item=>`<button class="mini slot" data-slot="${item.id}" aria-pressed="${item.id===equippedSlot}">${S.equipment[item.id]?im(item.icon):'<span class="slot-empty">◇</span>'}<span>${item.name}<small>${S.equipment[item.id]?'Équipé':S.fame>=item.min?'Disponible':rankOf(item.min).name}</small></span></button>`).join('');
   const item=EQUIPMENT.find(item=>item.id===equippedSlot);
   const effect=$('#equipment-effect');

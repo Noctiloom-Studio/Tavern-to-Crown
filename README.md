@@ -12,6 +12,12 @@ Exécuter `python -m http.server 8000` à la racine du dépôt puis ouvrir `http
 | Habitué | 100 | Plinko |
 | Favori des guildes | 300 | Blackjack, Feu follet |
 | Invité de la cour | 650 | Roulette, Rouleaux runiques |
+| Chevalier | 900 | Titre |
+| Baron | 1 250 | Titre |
+| Comte | 1 700 | Titre |
+| Duc | 2 300 | Titre |
+| Régent | 3 100 | Titre |
+| Souverain | 4 200 | Titre final |
 
 Une manche terminée rapporte 5 points de renommée, ou 15 pour une victoire nette. Les gants d’Habitué offrent une relance au Dé par jour. La broche des guildes accorde une pièce supplémentaire par manche gagnante lorsqu’elle est équipée.
 
