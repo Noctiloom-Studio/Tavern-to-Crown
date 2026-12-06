@@ -1,0 +1,146 @@
+/* One material for each playable stage; interactive pieces render above it. */
+.game {
+  --stage-x: 0%;
+  --stage-y: 0%;
+  --stage-border: #8f6d52;
+  --stage-ink: #271b21;
+  --stage-accent: #d7ae7b;
+}
+#g-mines { --stage-border:#8d779e; --stage-ink:#221b2c; --stage-accent:#d1abf0; }
+#g-dice { --stage-x:33.3333%; --stage-border:#9b7049; --stage-accent:#f0c18c; }
+#g-plinko { --stage-x:66.6667%; --stage-border:#877263; --stage-accent:#dfb683; }
+#g-blackjack { --stage-x:100%; --stage-border:#849478; --stage-ink:#22352c; --stage-accent:#d3d8a4; }
+#g-crash { --stage-y:100%; --stage-border:#688f89; --stage-ink:#202f33; --stage-accent:#a8e0cb; }
+#g-roulette { --stage-x:33.3333%; --stage-y:100%; --stage-border:#9e7654; --stage-accent:#edd9a4; }
+#g-slots { --stage-x:66.6667%; --stage-y:100%; --stage-border:#a57a4d; --stage-accent:#edc382; }
+
+.game.on .play {
+  position: relative;
+  padding: 5px;
+  gap: 5px;
+  background: #1d151c;
+  border: 1px solid var(--stage-border);
+  border-radius: 3px;
+  box-shadow: 0 2px #100a12;
+}
+.game.on .play::before,
+.game.on .play::after { content: none; }
+.game .table-surface, #g-blackjack .felt {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  gap: 5px;
+  padding: 10px 12px;
+  border: 1px solid var(--stage-border);
+  border-radius: 2px;
+  background: var(--stage-ink) url("../assets/surfaces-ateliers.webp") var(--stage-x) var(--stage-y)/400% 200% no-repeat;
+  image-rendering: pixelated;
+  box-shadow: inset 0 0 0 1px #1a111980;
+}
+.game .play .msg {
+  padding: 4px 6px;
+  color: #ead4be;
+  font-size: 12px;
+}
+.game .play .msg.win { color: #c9e6ac; }
+.game .play .msg.lose { color: #f0aca2; }
+.game.on .ctrl {
+  display: grid;
+  gap: 6px;
+  border-color: var(--stage-border);
+  background: linear-gradient(155deg,#30232a,var(--stage-ink));
+  padding: 7px 8px;
+}
+.game .ctrl .btn,
+.game .ctrl .mini { min-height: 36px; }
+.game .ctrl .stat b { color: var(--stage-accent); }
+.game .ctrl .field label { color:#ecd3b6; }
+.game .ctrl .btn:focus-visible,
+.game .ctrl .mini:focus-visible,
+.game .tile:focus-visible,
+.game .rc:focus-visible { outline: 2px solid var(--stage-accent); outline-offset: -2px; }
+.game .hist { width: 100%; }
+
+#g-mines .minfo { margin: 0; gap: 3px; }
+#g-mines .minfo .stat { border-color:#6e617a; background:#282133; padding: 4px 2px; }
+#g-mines .minfo .stat b { color: var(--stage-accent); }
+#g-mines .mine-surface { padding-block: 9px; }
+#g-mines .mgrid { border: 0; padding: 0; background: #251e31; box-shadow: none; }
+#g-mines .ctrl, #g-plinko .ctrl, #g-crash .ctrl { grid-template-columns: minmax(0,1.5fr) minmax(85px,1fr); align-items: end; }
+#g-mines #mn-go,#g-plinko #pl-go,#g-crash #cr-go { grid-column: 1/-1; }
+
+#g-dice .dicebox { padding: 11px 15px 8px; }
+#g-dice .dice-result { width: 100%; border-color: #b3875a66; }
+#g-dice .bar, #g-dice .scale { width: 95%; }
+#g-dice #dice-object { background:#312126d9; }
+#g-dice .die-n { min-width: 95px; font-size: 38px; }
+#g-dice .ctrl .field:has(#dc-t) {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  align-items: center;
+  column-gap: 9px;
+}
+#g-dice #dc-t { height: 24px; }
+#g-dice .stats { gap: 5px; }
+#g-dice .stats .stat { display:flex; align-items:center; justify-content:space-between; }
+#g-dice .stats .stat small { margin: 0; }
+
+#g-crash .wisp-surface { padding: 9px 11px; }
+#g-crash .cwrap { border: 1px solid #779b8c; box-shadow: 0 0 0 2px #243634; }
+#g-crash #cr-mult { color: var(--stage-accent); }
+#g-crash #cr-mult.dead { color:#efac91; }
+
+#g-plinko .forge-surface { padding: 8px 10px; }
+#g-plinko #pl-cv { outline-color: #b08a69; }
+
+#g-blackjack .felt {
+  display: flex;
+  align-items: stretch;
+  padding: 9px 12px;
+  border: 1px solid var(--stage-border);
+  background-color: var(--stage-ink);
+}
+#g-blackjack .hl { padding: 2px 6px; background:#21392ee0; color:#f1e2b9; border-radius:2px; }
+#g-blackjack .hand { padding-inline: 5px; }
+#g-blackjack .rule { color:#fbebc0; text-shadow:0 1px 2px #1a2c25; }
+#g-blackjack .blackjack-actions { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; }
+
+#g-roulette .roulette-surface {
+  grid-template-columns: minmax(88px,1fr) minmax(0,2fr);
+  grid-template-areas: "wheel chips" "history history" "result result" "carpet carpet";
+  padding: 7px 9px;
+}
+#g-roulette .rl-top { position:relative;grid-area:wheel;justify-content:start; }
+#g-roulette #rl-cv { width:min(94px,100%); }
+#g-roulette #rl-n {
+  position:absolute;right:0;bottom:0;
+  width:29px;height:29px;font-size:17px;
+}
+#g-roulette #rl-hist { grid-area:history; }
+#g-roulette #rl-msg { grid-area:result; }
+#g-roulette .rtab { grid-area:carpet; }
+#g-roulette .roulette-chips { grid-area:chips;width:100%; }
+#g-roulette #rl-chips { display:grid;grid-template-columns:repeat(3,minmax(0,1fr)); }
+#g-roulette #rl-chips .mini { min-height:29px; }
+#g-roulette .rtab { padding: 3px; }
+#g-roulette .rt { gap: 2px; }
+#g-roulette .rc { min-height:17px; }
+#g-roulette .ctrl { grid-template-columns: minmax(70px,.8fr) minmax(0,1.5fr); align-items:stretch; }
+#g-roulette .roulette-actions { grid-template-columns:repeat(3,minmax(0,1fr)); grid-column:1/-1; gap:4px; }
+
+#g-slots .cabinet-surface { padding:8px; }
+#g-slots .machine { width:min(100%,318px); }
+#g-slots .ctrl .slot-tools { gap: 5px; }
+
+@media (max-height:680px) {
+  .game .table-surface { padding: 6px 8px; }
+  .game.on .ctrl { padding: 5px 6px; gap: 5px; }
+  #g-slots .machine { width: min(100%,222px); }
+  #g-mines .mgrid { max-width:min(100%,221px); }
+  #g-plinko #pl-cv { max-width:min(100%,166px); }
+  #g-roulette #rl-cv { width:min(73px,100%); }
+  #g-roulette #rl-chips .mini { min-height:25px; padding:3px; }
+  #g-dice .dicebox { padding:7px 10px; }
+  #g-blackjack .hand { min-height:67px; }
+}

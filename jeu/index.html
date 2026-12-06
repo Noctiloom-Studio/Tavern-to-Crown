@@ -243,7 +243,7 @@ input[type=number],select{font-size:16px;padding:10px 6px}
 footer{font-size:16px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="../prototype/arcade.css"><link rel="stylesheet" href="medieval.css?v=compte-1"><link rel="stylesheet" href="tables.css"><link rel="stylesheet" href="scenes.css"><link rel="stylesheet" href="surfaces-pixel.css"><link rel="stylesheet" href="reels.css?v=symboles-2">
+<link rel="stylesheet" href="../prototype/arcade.css"><link rel="stylesheet" href="medieval.css?v=compte-1"><link rel="stylesheet" href="tables.css"><link rel="stylesheet" href="scenes.css"><link rel="stylesheet" href="surfaces-pixel.css"><link rel="stylesheet" href="reels.css?v=symboles-2"><link rel="stylesheet" href="ateliers.css">
 </head>
 <body>
 
@@ -317,10 +317,10 @@ footer{font-size:16px}
     <!-- SLOTS -->
     <section class="game" id="g-slots">
       <div class="play pbox">
-        <div class="machine">
+        <div class="table-surface cabinet-surface"><div class="machine">
           <div class="reels" id="reels" aria-label="Trois rouleaux de trois symboles"></div>
           <button class="reel-lever" id="slot-lever" type="button" aria-label="Actionner le levier des rouleaux"></button>
-        </div>
+        </div></div>
         <div class="msg" id="slot-msg" role="status">Alignez 3 symboles sur l’une des 5 lignes.</div>
       </div>
       <aside class="ctrl pbox">
@@ -347,8 +347,8 @@ footer{font-size:16px}
           <div class="stat"><small>GAIN ACTUEL</small><b id="mn-win">0</b></div>
           <div class="stat"><small>PROCHAINE GEMME</small><b id="mn-next">×0.00</b></div>
         </div>
-        <div class="mgrid" id="mgrid"></div>
-        <div class="msg" id="mn-msg">Choisissez la mise et le nombre de mines.</div>
+        <div class="table-surface mine-surface"><div class="mgrid" id="mgrid"></div></div>
+        <div class="msg" id="mn-msg" role="status">Choisissez la mise et le nombre de mines.</div>
       </div>
       <aside class="ctrl pbox">
         <div id="mn-bet"></div>
@@ -362,13 +362,13 @@ footer{font-size:16px}
     <!-- CRASH -->
     <section class="game" id="g-crash">
       <div class="play pbox">
-        <div class="cwrap"><canvas id="cr-cv" width="320" height="180"></canvas><div id="cr-mult">×1.00</div><div id="cr-sub">Prêt à libérer</div></div>
+        <div class="table-surface wisp-surface"><div class="cwrap"><canvas id="cr-cv" width="320" height="180"></canvas><div id="cr-mult">×1.00</div><div id="cr-sub">Prêt à libérer</div></div></div>
         <div class="hist" id="cr-hist" aria-label="Derniers multiplicateurs"></div>
-        <div class="msg" id="cr-msg">Le feu follet monte. Encaissez avant qu’il s’éteigne.</div>
+        <div class="msg" id="cr-msg" role="status">Le feu follet monte. Encaissez avant qu’il s’éteigne.</div>
       </div>
       <aside class="ctrl pbox">
         <div id="cr-bet"></div>
-        <div class="field"><label for="cr-auto">Retrait auto (×, 0 = off)</label><input id="cr-auto" type="number" min="0" step="0.1" value="0"></div>
+        <div class="field"><label for="cr-auto">Encaissement auto (×)</label><input id="cr-auto" title="Saisis 0 pour désactiver l’encaissement automatique" type="number" min="0" step="0.1" value="0"></div>
         <button class="btn green" id="cr-go">Libérer</button>
         <p class="hint">Le point de crash est tiré avant chaque vol. Plus vous attendez, plus le gain grimpe.</p>
       </aside>
@@ -377,8 +377,8 @@ footer{font-size:16px}
     <!-- PLINKO -->
     <section class="game" id="g-plinko">
       <div class="play pbox">
-        <canvas id="pl-cv" width="520" height="632"></canvas>
-        <div class="msg" id="pl-msg">Lâchez une bille et regardez-la rebondir.</div>
+        <div class="table-surface forge-surface"><canvas id="pl-cv" width="520" height="632"></canvas></div>
+        <div class="msg" id="pl-msg" role="status">Lâchez une bille et regardez-la rebondir.</div>
       </div>
       <aside class="ctrl pbox">
         <div id="pl-bet"></div>
@@ -392,13 +392,13 @@ footer{font-size:16px}
     <!-- DICE -->
     <section class="game" id="g-dice">
       <div class="play pbox">
-        <div class="dicebox">
+        <div class="table-surface dicebox">
           <div class="dice-result"><span id="dice-object" aria-hidden="true"></span><div class="die-n" id="dc-n">—</div></div>
           <div class="bar" id="dc-bar"><div class="z" id="dc-z"></div><div class="m" id="dc-m" style="left:50%"></div></div>
           <div class="scale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
-          <div class="msg" id="dc-msg">Placez le curseur, puis lancez le dé.</div>
-          <div class="hist" id="dc-hist"></div>
         </div>
+        <div class="msg" id="dc-msg" role="status">Choisissez un seuil, puis lancez le dé.</div>
+        <div class="hist" id="dc-hist" aria-label="Derniers lancers"></div>
       </div>
       <aside class="ctrl pbox">
         <div id="dc-bet"></div>
@@ -415,20 +415,19 @@ footer{font-size:16px}
     <!-- BLACKJACK -->
     <section class="game" id="g-blackjack">
       <div class="play pbox">
-        <div class="felt">
+        <div class="table-surface felt">
           <div class="hl"><span>CROUPIER</span><span id="bj-dt"></span></div>
           <div class="hand" id="bj-d"></div>
           <div class="rule">BLACKJACK PAIE 3 POUR 2 · LE CROUPIER RESTE SUR 17</div>
           <div class="hand" id="bj-p"></div>
           <div class="hl"><span>VOUS</span><span id="bj-pt"></span></div>
         </div>
-        <div class="msg" id="bj-msg">Placez votre mise puis distribuez.</div>
+        <div class="msg" id="bj-msg" role="status">Placez votre mise puis distribuez.</div>
       </div>
       <aside class="ctrl pbox">
         <div id="bj-bet"></div>
         <button class="btn green" id="bj-deal">Distribuer</button>
-        <div class="acts"><button class="btn cyan" id="bj-hit" disabled>Tirer</button><button class="btn pink" id="bj-stand" disabled>Rester</button></div>
-        <button class="btn" id="bj-dbl" disabled>Doubler</button>
+        <div class="acts blackjack-actions"><button class="btn cyan" id="bj-hit" disabled>Tirer</button><button class="btn pink" id="bj-stand" disabled>Rester</button><button class="btn" id="bj-dbl" disabled>Doubler</button></div>
         <p class="hint">Approchez 21 sans le dépasser. Doubler : mise ×2, une seule carte de plus.</p>
       </aside>
     </section>
@@ -436,17 +435,18 @@ footer{font-size:16px}
     <!-- ROULETTE -->
     <section class="game" id="g-roulette">
       <div class="play pbox">
-        <div class="rl-top"><canvas id="rl-cv" width="280" height="280"></canvas><div id="rl-n">-</div></div>
-        <div class="hist" id="rl-hist" aria-label="Derniers numéros"></div>
-        <div class="msg" id="rl-msg">Posez vos pièces sur le tapis, puis lancez la bille.</div>
-        <div class="rtab"><div class="rt" id="rl-table" aria-label="Tapis de roulette"></div></div>
+        <div class="table-surface roulette-surface">
+          <div class="rl-top"><canvas id="rl-cv" width="280" height="280"></canvas><div id="rl-n">–</div></div>
+          <div class="hist" id="rl-hist" aria-label="Derniers numéros"></div>
+          <div class="msg" id="rl-msg" role="status">Choisissez un jeton et posez-le sur le tapis.</div>
+          <div class="field roulette-chips"><span class="lab">Valeur du jeton</span><div class="chips" id="rl-chips"></div></div>
+          <div class="rtab"><div class="rt" id="rl-table" aria-label="Tapis de roulette"></div></div>
+        </div>
       </div>
       <aside class="ctrl pbox">
-        <div class="field"><span class="lab">Valeur du jeton</span><div class="chips" id="rl-chips"></div></div>
-        <div class="stats"><div class="stat"><small>MISE TOTALE</small><b id="rl-tot">0</b></div><div class="stat"><small>PLEIN</small><b>×36</b></div></div>
+        <div class="stat"><small>Mise totale</small><b id="rl-tot">0</b></div>
         <button class="btn pink" id="rl-go">Lancer la bille</button>
-        <div class="acts"><button class="mini" id="rl-undo">Annuler</button><button class="mini" id="rl-clear">Effacer</button></div>
-        <button class="mini" id="rl-again">Rejouer la dernière mise</button>
+        <div class="acts roulette-actions"><button class="mini" id="rl-undo">Annuler</button><button class="mini" id="rl-clear">Effacer</button><button class="mini" id="rl-again">Rejouer</button></div>
         <p class="hint">Roulette européenne à un seul zéro. Pleine ×36, couleurs et pair/impair ×2, douzaines et colonnes ×3.</p>
       </aside>
     </section>
