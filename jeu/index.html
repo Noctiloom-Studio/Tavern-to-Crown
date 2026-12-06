@@ -284,8 +284,13 @@ footer{font-size:16px}
         <button type="button" class="mini" id="account-previous" hidden>Télécharger la copie précédente</button>
       </div>
       <a href="https://noctiloom-studio.github.io/#/profil" class="account-library">Profil dans la Bibliothèque</a>
+      <div class="account-actions">
+        <button type="button" class="mini" id="save-export">Exporter la partie</button>
+        <button type="button" class="mini" id="save-import">Importer une partie</button>
+        <input type="file" id="save-file" accept=".json,application/json" hidden>
+      </div>
     </section>
-    <dialog id="save-conflict" aria-labelledby="save-conflict-title">
+    <dialog id="save-conflict" class="save-dialog" aria-labelledby="save-conflict-title">
       <h3 id="save-conflict-title">Choisir une sauvegarde</h3>
       <p id="save-conflict-local"></p>
       <p id="save-conflict-cloud"></p>
@@ -294,6 +299,15 @@ footer{font-size:16px}
         <button class="mini" type="button" id="keep-cloud">Reprendre le compte</button>
       </div>
       <form method="dialog"><button class="mini" type="submit">Plus tard</button></form>
+    </dialog>
+    <dialog id="import-confirm" class="save-dialog" aria-labelledby="import-title">
+      <h3 id="import-title">Importer cette partie ?</h3>
+      <p id="import-preview"></p>
+      <p id="import-impact"></p>
+      <div class="account-actions">
+        <button class="mini" type="button" id="import-apply">Importer</button>
+        <form method="dialog"><button class="mini" type="submit">Annuler</button></form>
+      </div>
     </dialog>
     <a class="mini title-link" href="../">Écran titre</a>
     <button class="mini" id="reset">Réinitialiser la partie</button>

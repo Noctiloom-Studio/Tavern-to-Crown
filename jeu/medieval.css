@@ -222,7 +222,7 @@ select,input[type=number]{background:#1b1520;color:#ffeed5;padding:6px;border-co
 .account-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .account-actions .mini { min-height: 34px; }
 .account-library { color: #dec097; font-size: 13px; }
-#save-conflict {
+.save-dialog {
   width: min(calc(100% - 28px),380px);
   margin: auto;
   padding: 14px;
@@ -231,7 +231,7 @@ select,input[type=number]{background:#1b1520;color:#ffeed5;padding:6px;border-co
   border: 1px solid #b1875f;
   border-radius: 4px;
 }
-#save-conflict::backdrop { background: #160e16c9; }
-#save-conflict h3 { font: 700 20px Georgia,serif; }
-#save-conflict p, #save-conflict form { margin-top: 9px; }
-#save-conflict .account-actions { margin-top: 12px; }
+.save-dialog::backdrop { background: #160e16c9; }
+.save-dialog h3 { font: 700 20px Georgia,serif; }
+.save-dialog p, .save-dialog > form { margin-top: 9px; }
+.save-dialog .account-actions { margin-top: 12px; }

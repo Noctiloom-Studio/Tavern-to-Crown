@@ -36,6 +36,8 @@ La progression est enregistrée dans le navigateur. Sur la version GitHub Pages,
 - Si les deux sauvegardes ont divergé, choisis celle à reprendre dans **Options**. Une copie de la progression remplacée reste téléchargeable.
 - Les sauvegardes de comptes distincts sont conservées séparément sur l’appareil. Les sons et animations restent des réglages locaux.
 
+Pour transférer une partie de l’aperçu ChatGPT vers GitHub Pages, utilise **Exporter la partie** dans l’aperçu puis **Importer une partie** dans la version publique, avant la connexion Google.
+
 Le raccordement des succès à la Bibliothèque Noctiloom Studio reste à intégrer.
 
 Les mises et gains sont exclusivement virtuels et sans valeur monétaire.

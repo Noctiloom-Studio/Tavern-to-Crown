@@ -6,11 +6,12 @@ const gameId='tavern-to-crown';
 const game=window.TavernSave;
 const $=id=>document.getElementById(id);
 const conflictDialog=$('save-conflict');
+const importDialog=$('import-confirm');
 const fmt=value=>value.toLocaleString('fr-FR');
 let account,backend,uid=null,baseline=null,conflict=null,running=null,timer;
-let connectionWork=false;
+let connectionWork=false,importCandidate=null;
 let status='Sauvegarde sur cet appareil';
-const storageKey=(kind,owner=uid)=>`${gameId}:${kind}:${owner}`;
+const storageKey=(kind,owner=uid)=>`${gameId}:${kind}:${owner??'invite'}`;
 const currentUser=()=>backend?.auth.currentUser?.uid??null;
 
 function loadScript(filename){
@@ -38,8 +39,11 @@ function update(message=status){
   $('account-resync').disabled=busy;
   $('keep-local').disabled=busy;
   $('keep-cloud').disabled=busy;
+  $('save-export').disabled=busy;
+  $('save-import').disabled=busy;
+  $('import-apply').disabled=busy;
   $('account-resync').textContent=conflict?'Choisir une sauvegarde':'Synchroniser';
-  try{$('account-previous').hidden=!uid||!localStorage.getItem(storageKey('copie-precedente'))}
+  try{$('account-previous').hidden=!localStorage.getItem(storageKey('copie-precedente'))}
   catch{$('account-previous').hidden=true}
 }
 
@@ -129,6 +133,7 @@ async function sync(choice){
     baseline=owner?localStorage.getItem(storageKey('synchro',owner)):null;
     conflict=null;
     if(conflictDialog.open)conflictDialog.close();
+    if(importDialog.open)importDialog.close();
   }
   if(!owner){
     update('Sauvegarde sur cet appareil');
@@ -209,14 +214,49 @@ $('account-resync').onclick=async()=>{
 };
 $('keep-local').onclick=()=>synchronize('upload');
 $('keep-cloud').onclick=()=>synchronize('download');
-$('account-previous').onclick=()=>{
-  const content=uid&&localStorage.getItem(storageKey('copie-precedente'));
-  if(!content)return;
+function downloadSave(content,filename){
   const url=URL.createObjectURL(new Blob([content],{type:'application/json'}));
   const link=document.createElement('a');
-  link.href=url;link.download='tavern-to-crown-copie.json';link.click();
+  link.href=url;link.download=filename;link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('account-previous').onclick=()=>{
+  const content=localStorage.getItem(storageKey('copie-precedente'));
+  if(content)downloadSave(content,'tavern-to-crown-copie.json');
 };
+$('save-export').onclick=()=>{
+  if(game.inRound())return;
+  downloadSave(serialize(game.get()),'tavern-to-crown.json');
+};
+$('save-import').onclick=()=>$('save-file').click();
+$('save-file').onchange=async event=>{
+  const file=event.target.files?.[0];
+  event.target.value='';
+  if(!file||game.inRound())return;
+  const owner=uid;
+  try{
+    if(file.size>65536)throw Error('partie-invalide');
+    const progress=decode(await file.text());
+    if(owner!==uid||game.inRound())return;
+    importCandidate={owner,progress};
+    $('import-preview').textContent=`${fmt(progress.fame)} renommée · ${fmt(progress.bal)} pièces`;
+    $('import-impact').textContent=uid
+      ? 'La progression importée pourra être synchronisée avec ton compte. Une copie de cette partie sera conservée.'
+      : 'La progression importée remplacera la partie locale. Une copie de cette partie sera conservée.';
+    importDialog.showModal();
+  }catch{update('Fichier de sauvegarde Tavern to Crown invalide.')}
+};
+$('import-apply').onclick=()=>{
+  if(!importCandidate||importCandidate.owner!==uid||game.inRound()||running)return;
+  try {
+    keepCopy(serialize(game.get()),uid);
+    game.install(importCandidate.progress);
+    importDialog.close();
+    update(uid?'Partie importée · synchronisation en attente.':'Partie importée sur cet appareil.');
+    if(uid)schedule(0);
+  }catch{update('Importation indisponible. La partie locale est conservée.')}
+};
+importDialog.addEventListener('close',()=>{importCandidate=null});
 
 window.addEventListener('tavern:save',()=>{
   update();
