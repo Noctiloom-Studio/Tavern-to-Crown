@@ -30,6 +30,12 @@ Une manche terminée rapporte 5 points de renommée, ou 15 pour une victoire net
 
 ## Compte et sauvegarde
 
-La progression est enregistrée dans le navigateur. La connexion Google via Firebase, la sauvegarde cloud et le raccordement des succès à la Bibliothèque Noctiloom Studio restent à intégrer.
+La progression est enregistrée dans le navigateur. Sur la version GitHub Pages, **Options → Se connecter avec Google** utilise le compte Firebase de la Bibliothèque Noctiloom Studio.
+
+- À la première connexion, une partie locale peut alimenter le compte vide. Sur un autre appareil, la partie du compte est reprise automatiquement si la partie locale est vierge.
+- Si les deux sauvegardes ont divergé, choisis celle à reprendre dans **Options**. Une copie de la progression remplacée reste téléchargeable.
+- Les sauvegardes de comptes distincts sont conservées séparément sur l’appareil. Les sons et animations restent des réglages locaux.
+
+Le raccordement des succès à la Bibliothèque Noctiloom Studio reste à intégrer.
 
 Les mises et gains sont exclusivement virtuels et sans valeur monétaire.

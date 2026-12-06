@@ -211,3 +211,27 @@ select,input[type=number]{background:#1b1520;color:#ffeed5;padding:6px;border-co
 }
 .hero-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px}
 #hero-rank{color:#e2c29f;font-size:12px}
+.account-panel {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  background: #211821;
+  border: 1px solid #6c4e3e;
+}
+.account-panel strong { font: 700 16px Georgia,serif; }
+.account-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.account-actions .mini { min-height: 34px; }
+.account-library { color: #dec097; font-size: 13px; }
+#save-conflict {
+  width: min(calc(100% - 28px),380px);
+  margin: auto;
+  padding: 14px;
+  color: #fff0d6;
+  background: #281d23;
+  border: 1px solid #b1875f;
+  border-radius: 4px;
+}
+#save-conflict::backdrop { background: #160e16c9; }
+#save-conflict h3 { font: 700 20px Georgia,serif; }
+#save-conflict p, #save-conflict form { margin-top: 9px; }
+#save-conflict .account-actions { margin-top: 12px; }

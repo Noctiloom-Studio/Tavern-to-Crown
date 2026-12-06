@@ -243,7 +243,7 @@ input[type=number],select{font-size:16px;padding:10px 6px}
 footer{font-size:16px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="../prototype/arcade.css"><link rel="stylesheet" href="medieval.css"><link rel="stylesheet" href="tables.css"><link rel="stylesheet" href="scenes.css"><link rel="stylesheet" href="surfaces-pixel.css"><link rel="stylesheet" href="reels.css?v=symboles-2">
+<link rel="stylesheet" href="../prototype/arcade.css"><link rel="stylesheet" href="medieval.css?v=compte-1"><link rel="stylesheet" href="tables.css"><link rel="stylesheet" href="scenes.css"><link rel="stylesheet" href="surfaces-pixel.css"><link rel="stylesheet" href="reels.css?v=symboles-2">
 </head>
 <body>
 
@@ -274,7 +274,27 @@ footer{font-size:16px}
     <h2>Options</h2>
     <label><input id="snd" type="checkbox"> Effets sonores</label>
     <label><input id="motion" type="checkbox"> Animation des gains</label>
-    <p>Sauvegarde sur cet appareil</p>
+    <section class="account-panel" aria-label="Compte Noctiloom Studio">
+      <strong id="account-name">Profil Noctiloom Studio</strong>
+      <p id="account-status" role="status">Sauvegarde sur cet appareil</p>
+      <div class="account-actions">
+        <button type="button" class="mini" id="account-connect">Se connecter avec Google</button>
+        <button type="button" class="mini" id="account-resync" hidden>Synchroniser</button>
+        <button type="button" class="mini" id="account-disconnect" hidden>Déconnexion</button>
+        <button type="button" class="mini" id="account-previous" hidden>Télécharger la copie précédente</button>
+      </div>
+      <a href="https://noctiloom-studio.github.io/#/profil" class="account-library">Profil dans la Bibliothèque</a>
+    </section>
+    <dialog id="save-conflict" aria-labelledby="save-conflict-title">
+      <h3 id="save-conflict-title">Choisir une sauvegarde</h3>
+      <p id="save-conflict-local"></p>
+      <p id="save-conflict-cloud"></p>
+      <div class="account-actions">
+        <button class="mini" type="button" id="keep-local">Garder cet appareil</button>
+        <button class="mini" type="button" id="keep-cloud">Reprendre le compte</button>
+      </div>
+      <form method="dialog"><button class="mini" type="submit">Plus tard</button></form>
+    </dialog>
     <a class="mini title-link" href="../">Écran titre</a>
     <button class="mini" id="reset">Réinitialiser la partie</button>
   </section>
@@ -495,13 +515,27 @@ $('#dice-object').innerHTML=im('die','dice-art');
 /* ---------- decor pixel ---------- */
 /* ---------- etat ---------- */
 const DEF={bal:120,fame:0,motion:true,equipment:{tenue:true},daily:{},best:0,wagered:0,snd:true,log:[],pending:{},played:{}};
-let S=structuredClone(DEF);
-try{const j=JSON.parse(localStorage.getItem('tavern-to-crown')||'null');if(j)S=Object.assign(structuredClone(DEF),j)}catch(e){}
-// L'arcade locale annule et rembourse les manches interrompues à la réouverture.
-const interrupted=Object.values(S.pending).flat().reduce((sum,bet)=>sum+bet,0);
-S.bal+=interrupted;
-S.pending={};
-const save=()=>{try{localStorage.setItem('tavern-to-crown',JSON.stringify(S))}catch(e){}};
+const GUEST_SAVE_KEY='tavern-to-crown';
+let activeSaveKey=GUEST_SAVE_KEY;
+function readSave(key){
+  try{
+    const value=JSON.parse(localStorage.getItem(key)||'null');
+    return value&&typeof value==='object'&&!Array.isArray(value)?value:null;
+  }catch{return null}
+}
+function restoreSave(raw){
+  const next=Object.assign(structuredClone(DEF),raw);
+  const refund=Object.values(next.pending||{}).flat().filter(n=>Number.isSafeInteger(n)&&n>0).reduce((sum,n)=>sum+n,0);
+  next.bal+=refund;
+  next.pending={};
+  return {next,refund};
+}
+const {next:initialSave,refund:interrupted}=restoreSave(readSave(activeSaveKey));
+let S=initialSave;
+const save=()=>{
+  try{localStorage.setItem(activeSaveKey,JSON.stringify(S))}catch{}
+  window.dispatchEvent(new Event('tavern:save'));
+};
 function refresh(prev){
   const rank=rankOf(S.fame);
   const next=RANKS[rank.index+1];
@@ -1177,6 +1211,34 @@ fitObserver.observe(frame);
 fitObserver.observe(screen);
 fitScreen();
 if(interrupted)toast(`Mises interrompues remboursées · +${fmt(interrupted)}`);
+
+window.TavernSave={
+  get:()=>structuredClone(S),
+  inRound:()=>Object.keys(S.pending).length>0,
+  select(uid){
+    const key=uid?`${GUEST_SAVE_KEY}:compte:${uid}`:GUEST_SAVE_KEY;
+    if(key===activeSaveKey)return;
+    const owner=readSave(GUEST_SAVE_KEY+':liaison');
+    const device=readSave(key)??(uid&&(!owner||owner.uid===uid)?readSave(GUEST_SAVE_KEY):null);
+    const {next}=restoreSave(device);
+    next.snd=S.snd;next.motion=S.motion;
+    localStorage.setItem(key,JSON.stringify(next));
+    activeSaveKey=key;S=next;
+    if(uid&&!owner)localStorage.setItem(GUEST_SAVE_KEY+':liaison',JSON.stringify({uid}));
+    RL.bets={};RL.stack=[];RL.last=null;rlRender();
+    show('options'===location.hash.slice(1)?'options':'');
+    refresh();renderLog();
+  },
+  install(progress){
+    const next={...S,...progress,pending:{}};
+    localStorage.setItem(activeSaveKey,JSON.stringify(next));
+    S=next;
+    show(location.hash.slice(1));
+    refresh();renderLog();
+  }
+};
+
 </script>
+<script type="module" src="compte-jeu.mjs"></script>
 </body>
 </html>
