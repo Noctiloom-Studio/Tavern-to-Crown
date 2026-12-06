@@ -243,7 +243,7 @@ input[type=number],select{font-size:16px;padding:10px 6px}
 footer{font-size:16px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="../prototype/arcade.css"><link rel="stylesheet" href="medieval.css"><link rel="stylesheet" href="tables.css"><link rel="stylesheet" href="scenes.css"><link rel="stylesheet" href="surfaces-pixel.css"><link rel="stylesheet" href="reels.css">
+<link rel="stylesheet" href="../prototype/arcade.css"><link rel="stylesheet" href="medieval.css"><link rel="stylesheet" href="tables.css"><link rel="stylesheet" href="scenes.css"><link rel="stylesheet" href="surfaces-pixel.css"><link rel="stylesheet" href="reels.css?v=symboles-2">
 </head>
 <body>
 
@@ -699,19 +699,18 @@ const LINES=[[0,0,0],[1,1,1],[2,2,2],[0,1,2],[2,1,0]];
 const pickSym=()=>{let r=Math.random()*100;for(let i=0;i<SYM.length;i++){r-=SYM[i].w;if(r<0)return i}return 0};
 $('#slot-bet').innerHTML=betHTML('bet-slots',10,5);
 const reelMarkup=()=>`<div class="reel"><div class="reel-strip">
-  <div class="cell" aria-hidden="true"><img alt=""></div>
-  ${'<div class="cell"><img alt=""></div>'.repeat(3)}
+  <div class="cell" aria-hidden="true"><span class="rune-symbol" data-rune></span></div>
+  ${'<div class="cell"><span class="rune-symbol" data-rune role="img"></span></div>'.repeat(3)}
 </div></div>`;
 $('#reels').innerHTML=reelMarkup().repeat(3);
-$('#paytable').innerHTML=SYM.slice().reverse().map(symbol=>`<div title="${symbol.name}">${im(symbol.id)}
+$('#paytable').innerHTML=SYM.slice().reverse().map(symbol=>`<div title="${symbol.name}"><span class="rune-symbol" data-rune="${symbol.id}" aria-hidden="true"></span>
   <span class="payout-label">${symbol.name}</span><b>×${symbol.m}</b></div>`).join('');
 const reelStrips=$$('#reels .reel-strip');
 const cellEl=(reel,row)=>reelStrips[reel].children[row+1];
 function setSymbol(icon,index){
   const symbol=SYM[index];
-  icon.dataset.sprite=symbol.id;
-  icon.src=URL_[symbol.id];
-  icon.alt=symbol.name;
+  icon.dataset.rune=symbol.id;
+  icon.setAttribute('aria-label',symbol.name);
 }
 function setReel(reel,values){
   values.forEach((value,row)=>setSymbol(cellEl(reel,row).firstChild,value));
@@ -720,8 +719,8 @@ function setReel(reel,values){
 
 function rollReel(reel,outcome,cycles){
   const strip=reelStrips[reel],container=strip.parentElement;
-  const icons=[...strip.querySelectorAll('img')];
-  let values=icons.slice(1).map(icon=>SYM.findIndex(symbol=>symbol.id===icon.dataset.sprite));
+  const icons=[...strip.querySelectorAll('.rune-symbol')];
+  let values=icons.slice(1).map(icon=>SYM.findIndex(symbol=>symbol.id===icon.dataset.rune));
   let cycle=-1;
   container.classList.add('spin');
   return new Promise(resolve=>{
