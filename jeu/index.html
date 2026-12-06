@@ -354,7 +354,7 @@ footer{font-size:16px}
     <section class="game" id="g-dice">
       <div class="play pbox">
         <div class="dicebox">
-          <div class="dice-result"><span class="game-emblem" data-emblem="dice" aria-hidden="true"></span><div class="die-n" id="dc-n">—</div></div>
+          <div class="dice-result"><span id="dice-object" aria-hidden="true"></span><div class="die-n" id="dc-n">—</div></div>
           <div class="bar" id="dc-bar"><div class="z" id="dc-z"></div><div class="m" id="dc-m" style="left:50%"></div></div>
           <div class="scale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
           <div class="msg" id="dc-msg">Placez le curseur, puis lancez le dé.</div>
@@ -460,7 +460,32 @@ function mk(rows,over){const c=document.createElement('canvas');c.width=c.height
 const SP={};for(const k in ART)SP[k]=mk(ART[k]);
 SP.gem=mk(ART.diamond,{c:'#ab60f0',C:'#f4caff',B:'#5b239a'});
 const URL_={};for(const k in SP)URL_[k]=SP[k].toDataURL();
-const im=(n,c='')=>`<img class="${c}" src="${URL_[n]}" alt="">`;
+const im=(n,c='',alt='')=>`<img class="${c}" data-sprite="${n}" src="${URL_[n]}" alt="${alt}">`;
+const spriteNames=['coin','chest','bell','crown','gem','diamond','die','wisp',
+  'suitS','suitH','suitC','suitD','chip','ball'];
+const symbolsAtlas=new Image();
+symbolsAtlas.addEventListener('load',()=>{
+  const width=symbolsAtlas.naturalWidth/4,height=symbolsAtlas.naturalHeight/4;
+  spriteNames.forEach((name,index)=>{
+    const canvas=document.createElement('canvas');
+    const col=index%4,row=Math.floor(index/4);
+    const left=Math.round(col*width),top=Math.round(row*height);
+    canvas.width=Math.round((col+1)*width)-left;
+    canvas.height=Math.round((row+1)*height)-top;
+    const context=canvas.getContext('2d');
+    context.imageSmoothingEnabled=false;
+    context.drawImage(symbolsAtlas,left,top,canvas.width,canvas.height,0,0,canvas.width,canvas.height);
+    SP[name]=canvas;
+    URL_[name]=canvas.toDataURL();
+  });
+  document.body.dataset.symbols='hd';
+  $$('img[data-sprite]').forEach(icon=>{icon.src=URL_[icon.dataset.sprite]});
+  crDraw();
+  plDraw();
+},{once:true});
+symbolsAtlas.src='../assets/symboles-jeux-hd.webp';
+$('#dice-object').innerHTML=im('die','dice-art');
+
 
 /* ---------- decor pixel ---------- */
 /* ---------- etat ---------- */
@@ -577,7 +602,7 @@ const sfx={click:()=>beep(520,.05),tick:()=>beep(300+rnd(120),.03,'square',.02),
   gem:()=>{beep(880,.07);beep(1320,.1,'square',.04,.07)},boom:()=>{beep(90,.5,'sawtooth',.08);beep(60,.6,'square',.06,.05)},peg:()=>beep(700+rnd(300),.03,'triangle',.02)};
 
 /* ---------- header ---------- */
-$('#coin-img').src=URL_.coin;
+$('#coin-img').dataset.sprite='coin';$('#coin-img').src=URL_.coin;
 $('#snd').onchange=event=>{S.snd=event.target.checked;refresh();sfx.click()};
 $('#motion').onchange=event=>{S.motion=event.target.checked;refresh()};
 $('#refill').onclick=()=>{const p=S.bal;S.bal+=120;refresh(p);toast('+120 pièces offertes');sfx.win()};
@@ -657,15 +682,28 @@ document.addEventListener('click',event=>{
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
 /* ================= MACHINE A SOUS ================= */
-const SYM=[{id:'coin',w:31,m:8},{id:'chest',w:25,m:13},{id:'bell',w:18,m:25},{id:'gem',w:12,m:50},{id:'crown',w:9,m:130},{id:'diamond',w:5,m:330}];
+const SYM=[
+  {id:'coin',name:'Pièce royale',w:31,m:8},
+  {id:'chest',name:'Coffre',w:25,m:13},
+  {id:'bell',name:'Cloche',w:18,m:25},
+  {id:'gem',name:'Améthyste',w:12,m:50},
+  {id:'crown',name:'Couronne',w:9,m:130},
+  {id:'diamond',name:'Diamant',w:5,m:330}
+];
 const LINES=[[0,0,0],[1,1,1],[2,2,2],[0,1,2],[2,1,0]];
 const pickSym=()=>{let r=Math.random()*100;for(let i=0;i<SYM.length;i++){r-=SYM[i].w;if(r<0)return i}return 0};
 $('#slot-bet').innerHTML=betHTML('bet-slots',10,5);
 $('#marq').innerHTML=$('#marq2').innerHTML='<i></i>'.repeat(14);
 $('#reels').innerHTML=[0,1,2].map(()=>`<div class="reel">${'<div class="cell"><img alt=""></div>'.repeat(3)}</div>`).join('');
-$('#paytable').innerHTML=SYM.slice().reverse().map(s=>`<div>${im(s.id)}<b>×${s.m}</b></div>`).join('');
+$('#paytable').innerHTML=SYM.slice().reverse().map(s=>`<div title="${s.name}">${im(s.id,'',s.name)}<b>×${s.m}</b></div>`).join('');
 const cellEl=(r,row)=>$$('#reels .reel')[r].children[row];
-function setGrid(g){g.forEach((col,r)=>col.forEach((s,row)=>cellEl(r,row).firstChild.src=URL_[SYM[s].id]))}
+function setSymbol(icon,index){
+  const symbol=SYM[index];
+  icon.dataset.sprite=symbol.id;
+  icon.src=URL_[symbol.id];
+  icon.alt=symbol.name;
+}
+function setGrid(g){g.forEach((col,r)=>col.forEach((s,row)=>setSymbol(cellEl(r,row).firstChild,s)))}
 setGrid([[0,1,2],[4,3,5],[1,2,0]]);
 let spinning=false;
 async function spinSlots(){
@@ -674,9 +712,9 @@ async function spinSlots(){
   $('#reels').classList.remove('done');$$('.cell.win').forEach(c=>c.classList.remove('win'));
   const m=$('#slot-msg');m.className='msg';m.textContent='Les rouleaux tournent...';
   const grid=[0,1,2].map(()=>[0,1,2].map(pickSym)),reels=$$('#reels .reel');
-  const timers=reels.map((r,i)=>{r.classList.add('spin');return setInterval(()=>{r.querySelectorAll('img').forEach(x=>x.src=URL_[SYM[rnd(6)].id]);if(i===0)sfx.tick()},75)});
+  const timers=reels.map((r,i)=>{r.classList.add('spin');return setInterval(()=>{r.querySelectorAll('img').forEach(icon=>setSymbol(icon,rnd(SYM.length)));if(i===0)sfx.tick()},75)});
   for(let i=0;i<3;i++){await sleep(700+i*420);clearInterval(timers[i]);reels[i].classList.remove('spin');
-    grid[i].forEach((s,row)=>cellEl(i,row).firstChild.src=URL_[SYM[s].id]);sfx.stop()}
+    grid[i].forEach((s,row)=>setSymbol(cellEl(i,row).firstChild,s));sfx.stop()}
   let total=0;
   LINES.forEach(L=>{const s=L.map((row,i)=>grid[i][row]);let mult=0;
     if(s[0]===s[1]&&s[1]===s[2])mult=SYM[s[0]].m;else if(s[0]===0&&s[1]===0)mult=2;
@@ -753,6 +791,7 @@ function crDraw(){
     for(let i=0;i<64;i++){cx.fillStyle=c[i%4];const a=i*2.4,r=bt*(8+(i*13)%38),z=Math.max(1,Math.round(6*(1-bt)))+(i%2);cx.globalAlpha=1-bt*.7;cx.fillRect(Math.round(ex+Math.cos(a)*r),Math.round(ey+Math.sin(a)*r),z,z)}cx.globalAlpha=1}
   else {
     const x=Math.round(ex),y=Math.round(ey);
+    if(SP.wisp){cx.drawImage(SP.wisp,x-15,y-18,30,30);return}
     cx.fillStyle='#7ed5b337';cx.fillRect(x-9,y-9,18,18);
     cx.fillStyle='#80daba';cx.fillRect(x-4,y-5,8,9);
     cx.fillRect(x-1,y-9,3,5);
@@ -823,7 +862,8 @@ function plDraw(){
     px.fillStyle='#25191e';px.fillText(String(multiplier),Math.round(x),payoutY+10);
   });
   PL.balls.forEach(b=>{(b.tr||[]).forEach((q,k,a)=>{px.globalAlpha=(k+1)/a.length*.35;px.fillStyle='#ffd23f';const z=2+Math.round(k/a.length*3);px.fillRect(Math.round(q[0]-z/2),Math.round(q[1]-z/2),z,z)});px.globalAlpha=1;
-    tableArt.brassBall(px,b.x,b.y)})}
+    if(SP.ball)px.drawImage(SP.ball,Math.round(b.x-6),Math.round(b.y-6),12,12);
+    else tableArt.brassBall(px,b.x,b.y)})}
 function plStep(now){const dt=Math.min(.05,(now-PL.last)/1000);PL.last=now;
   for(const k in PL.flash)if((PL.flash[k]-=dt)<=0)delete PL.flash[k];for(const k in PL.hit)if((PL.hit[k]-=dt)<=0)delete PL.hit[k];
   PL.balls=PL.balls.filter(b=>{b.t+=dt;let d=b.i===0?.3:.2;
@@ -963,7 +1003,7 @@ for(let n=1;n<=36;n++)h_+=`<button class="rc ${rcolor(n)}" data-k="n${n}" style=
 [['low','1-18',''],['even','PAIR',''],['red','ROUGE','red'],['black','NOIR','black'],['odd','IMPAIR',''],['high','19-36','']].forEach(([k,t,c],i)=>h_+=`<button class="rc ${c}" data-k="${k}" style="--c:${2+i*2}/${4+i*2};--r:5;--mc:5;--mr:${2+i*2}/${4+i*2}">${t}</button>`);
 $('#rl-table').innerHTML=h_;
 let RL={bets:{},stack:[],last:null,chip:10,busy:false,rot:0,hist:[],hit:-1};
-$('#rl-chips').innerHTML=[1,5,10,50,100,500].map(v=>`<button class="mini" data-c="${v}" aria-pressed="${v===10}">${v}</button>`).join('');
+$('#rl-chips').innerHTML=[1,5,10,50,100,500].map(v=>`<button class="mini" data-c="${v}" aria-pressed="${v===10}">${im('chip','roulette-token')}<span>${v}</span></button>`).join('');
 $('#rl-chips').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;RL.chip=+b.dataset.c;$$('#rl-chips .mini').forEach(x=>x.setAttribute('aria-pressed',x===b));sfx.click()};
 const rlTotal=()=>Object.values(RL.bets).reduce((a,b)=>a+b,0);
 function rlRender(){$$('#rl-table .rc').forEach(b=>{const v=RL.bets[b.dataset.k];let s=b.querySelector('.ch');

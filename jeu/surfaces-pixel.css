@@ -122,3 +122,28 @@
   outline: 1px solid #6f4a38;
   box-shadow: 0 2px 0 #160f16;
 }
+
+#g-slots .cell img {
+  width: 92%;
+  height: 92%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 0 #251922);
+}
+#g-slots .reel.spin .cell img { filter: none; }
+#g-slots .pay img { width: 29px; height: 29px; object-fit: contain; }
+#dice-object {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border: 1px solid #b78b60;
+  border-radius: 4px;
+  background: #3a282b;
+  box-shadow: 0 1px 5px #22151a;
+}
+#dice-object .dice-art { width: 94%; height: 94%; object-fit: contain; }
+#g-dice.rolling #dice-object .dice-art { animation: dice-rock .18s steps(2) infinite alternate; }
+#rl-chips .mini { display: flex; align-items: center; justify-content: center; gap: 2px; }
+#rl-chips .roulette-token { width: 13px; height: 13px; object-fit: contain; }
+@media (max-height:680px) { #dice-object { width: 51px; height: 51px; } }
+@media (prefers-reduced-motion:reduce) { #g-dice.rolling #dice-object .dice-art { animation: none; } }
