@@ -112,3 +112,13 @@
 .card-portrait[data-court="1"] { --court-x:50%; }
 .card-portrait[data-court="2"] { --court-x:100%; }
 #g-blackjack .pc .court-suit { top:15px;left:5px;width:9px;height:9px; }
+
+#g-plinko .play {
+  background: #261b20;
+  padding-inline: 8px;
+}
+#g-plinko #pl-cv {
+  border: 0;
+  outline: 1px solid #6f4a38;
+  box-shadow: 0 2px 0 #160f16;
+}

@@ -791,16 +791,31 @@ px.scale(plc.width/PL.W,plc.height/PL.H);px.imageSmoothingEnabled=false;
 const pegXY=(s,j)=>[PL.W/2+(j-s/2)*PL.sx,PL.y0+s*PL.dy];
 function plColor(m){return m>=10?'#c86f61':m>=3?'#d59462':m>=1.2?'#e1ba76':m>=1?'#b0b587':'#918782'}
 const forgeBoard=tableArt.forgeBoard(PL.W,PL.H);
+const forgeArtwork=new Image();
+forgeArtwork.addEventListener('load',plDraw,{once:true});
+forgeArtwork.src='../assets/plateau-plinko.webp';
 function plDraw(){
   const {W,H}=PL;
-  px.drawImage(forgeBoard,0,0,W,H);
+  const background=forgeArtwork.naturalWidth?forgeArtwork:forgeBoard;
+  px.drawImage(background,0,0,W,H);
   for(let row=0;row<10;row++)for(let col=0;col<=row;col++){
     const [x,y]=pegXY(row,col);
     tableArt.brassPeg(px,x,y,PL.hit[row+','+col]>0);
   }
-  const ml=plMults($('#pl-risk').value);px.font='bold 8px monospace';px.textAlign='center';px.textBaseline='middle';
-  ml.forEach((m,k)=>{const x=W/2+(k-5)*PL.sx,y=PL.y0+10*PL.dy-2,f=PL.flash[k]>0;px.fillStyle=f?'#fff':plColor(m);px.fillRect(Math.round(x-10),y,20,18+(f?3:0));px.fillStyle='rgba(255,255,255,.4)';px.fillRect(Math.round(x-10),y,20,2);px.fillStyle='rgba(0,0,0,.3)';px.fillRect(Math.round(x-10),y+16+(f?3:0),20,2);
-    px.fillStyle='#07030f';px.fillText(String(m),Math.round(x),y+10)});
+  const payoutY=PL.y0+10*PL.dy-2;
+  px.fillStyle='#241921';px.fillRect(8,payoutY-4,W-16,27);
+  px.fillStyle='#a67449';px.fillRect(8,payoutY-4,W-16,1);
+  px.fillStyle='#5e402f';px.fillRect(9,payoutY+22,W-18,1);
+  px.font='bold 8px monospace';px.textAlign='center';px.textBaseline='middle';
+  plMults($('#pl-risk').value).forEach((multiplier,index)=>{
+    const x=W/2+(index-5)*PL.sx,left=Math.round(x-10);
+    const hit=PL.flash[index]>0,metal=plColor(multiplier);
+    px.fillStyle=hit?'#f0d7a2':'#4c332a';px.fillRect(left,payoutY,20,19);
+    px.fillStyle=metal;px.fillRect(left+1,payoutY+1,18,16);
+    px.fillStyle='#fff0bb66';px.fillRect(left+2,payoutY+1,16,1);
+    px.fillStyle='#1f181a66';px.fillRect(left+1,payoutY+16,18,1);
+    px.fillStyle='#25191e';px.fillText(String(multiplier),Math.round(x),payoutY+10);
+  });
   PL.balls.forEach(b=>{(b.tr||[]).forEach((q,k,a)=>{px.globalAlpha=(k+1)/a.length*.35;px.fillStyle='#ffd23f';const z=2+Math.round(k/a.length*3);px.fillRect(Math.round(q[0]-z/2),Math.round(q[1]-z/2),z,z)});px.globalAlpha=1;
     tableArt.brassBall(px,b.x,b.y)})}
 function plStep(now){const dt=Math.min(.05,(now-PL.last)/1000);PL.last=now;
