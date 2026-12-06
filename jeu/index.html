@@ -244,7 +244,7 @@ input[type=number],select{font-size:16px;padding:10px 6px}
 footer{font-size:16px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="../prototype/arcade.css"><link rel="stylesheet" href="medieval.css"><link rel="stylesheet" href="tables.css"><link rel="stylesheet" href="scenes.css">
+<link rel="stylesheet" href="../prototype/arcade.css"><link rel="stylesheet" href="medieval.css"><link rel="stylesheet" href="tables.css"><link rel="stylesheet" href="scenes.css"><link rel="stylesheet" href="surfaces-pixel.css">
 </head>
 <body>
 
@@ -421,6 +421,7 @@ footer{font-size:16px}
 </div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="surfaces-pixel.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),rnd=n=>Math.floor(Math.random()*n);
@@ -637,7 +638,7 @@ function show(id){
   if(!route)renderHall();
   if(route==='plinko')plDraw();
   if(route==='crash')crDraw();
-  if(route==='roulette')rlDraw(RL.rot);
+  if(route==='roulette'&&!RL.busy)rlDraw(RL.rot,RL.hit<0?undefined:{a:RL.rot+(RORDER.indexOf(RL.hit)+.5)*RLA,r:45});
 }
 document.addEventListener('click',event=>{
   const button=event.target.closest('[data-g],[data-route]');
@@ -684,6 +685,9 @@ $('#slot-go').onclick=spinSlots;
 /* ================= MINES ================= */
 $('#mn-bet').innerHTML=betHTML('bet-mines',10);
 let MN={on:false,rev:new Set(),mines:new Set(),bet:0,m:5};
+for(const kind of ['closed','gem','mine']){
+  $('#mgrid').style.setProperty('--tile-'+kind,`url("${tableArt.tile(kind)}")`);
+}
 $('#mgrid').innerHTML=Array.from({length:25},(_,i)=>`<button class="tile" data-i="${i}" aria-label="Case ${i+1} fermée" disabled></button>`).join('');
 const mnMult=(k,m)=>{let v=.97;for(let i=0;i<k;i++)v*=(25-i)/(25-m-i);return v};
 function mnInfo(){const k=MN.rev.size,cur=mnMult(k,MN.m);
@@ -691,18 +695,18 @@ function mnInfo(){const k=MN.rev.size,cur=mnMult(k,MN.m);
   $('#mn-next').textContent=MN.on&&k<25-MN.m?'×'+mnMult(k+1,MN.m).toFixed(2):'-';
   const b=$('#mn-go');if(MN.on){b.textContent=k?'Encaisser '+fmt(MN.bet*cur):'Choisissez une case';b.disabled=!k}else{b.textContent='Jouer';b.disabled=false}}
 function mnEnd(hit){MN.on=false;$$('.tile').forEach(t=>{const i=+t.dataset.i;t.disabled=true;
-  if(!MN.rev.has(i)){t.innerHTML=im(MN.mines.has(i)?'bomb':'gem');t.classList.add(MN.mines.has(i)?(i===hit?'boom':'ghost'):'ghost')}});
+  if(!MN.rev.has(i)){const mine=MN.mines.has(i);t.dataset.tile=mine?'mine':'gem';t.classList.add(mine&&i===hit?'boom':'ghost');t.setAttribute('aria-label',`Case ${i+1} · ${mine?'mine':'gemme'}`)}});
   $('#bet-mines').disabled=$('#mn-count').disabled=false;mnInfo()}
 function mnStart(){const bet=getBet('bet-mines');if(!bet)return;spend('Mines',bet);
   const m=+$('#mn-count').value;MN={on:true,rev:new Set(),mines:new Set(),bet,m};
   while(MN.mines.size<m)MN.mines.add(rnd(25));
-  $$('.tile').forEach(t=>{t.disabled=false;t.className='tile';t.innerHTML=''});$('#bet-mines').disabled=$('#mn-count').disabled=true;
+  $$('.tile').forEach(t=>{t.disabled=false;t.className='tile';delete t.dataset.tile;t.setAttribute('aria-label',`Case ${+t.dataset.i+1} fermée`)});$('#bet-mines').disabled=$('#mn-count').disabled=true;
   const x=$('#mn-msg');x.className='msg';x.textContent='Trouvez les gemmes, évitez les '+m+' mines.';mnInfo()}
 function mnCash(){const k=MN.rev.size;if(!MN.on||!k)return;const win=Math.floor(MN.bet*mnMult(k,MN.m));
   const x=$('#mn-msg');x.className='msg win';x.textContent='ENCAISSÉ ! +'+fmt(win)+' pièces (×'+mnMult(k,MN.m).toFixed(2)+')';mnEnd(-1);settle('Mines',MN.bet,win)}
 $('#mgrid').onclick=e=>{const t=e.target.closest('.tile');if(!t||!MN.on)return;const i=+t.dataset.i;if(MN.rev.has(i))return;
-  if(MN.mines.has(i)){t.setAttribute('aria-label',`Case ${i+1} · mine`);t.innerHTML=im('bomb');t.classList.add('boom');sfx.boom();const x=$('#mn-msg');x.className='msg lose';x.textContent='BOUM ! Vous perdez '+fmt(MN.bet)+' pièces.';const b=MN.bet;mnEnd(i);settle('Mines',b,0);return}
-  MN.rev.add(i);t.innerHTML=im('gem');t.classList.add('safe');t.setAttribute('aria-label',`Case ${i+1} · gemme`);t.disabled=true;sfx.gem();mnInfo();
+  if(MN.mines.has(i)){t.setAttribute('aria-label',`Case ${i+1} · mine`);t.dataset.tile='mine';t.classList.add('boom');sfx.boom();const x=$('#mn-msg');x.className='msg lose';x.textContent='BOUM ! Vous perdez '+fmt(MN.bet)+' pièces.';const b=MN.bet;mnEnd(i);settle('Mines',b,0);return}
+  MN.rev.add(i);t.dataset.tile='gem';t.classList.add('safe');t.setAttribute('aria-label',`Case ${i+1} · gemme`);t.disabled=true;sfx.gem();mnInfo();
   if(MN.rev.size===25-MN.m)mnCash()};
 $('#mn-go').onclick=()=>MN.on?mnCash():mnStart();mnInfo();
 
@@ -785,16 +789,14 @@ const PL={W:260,H:316,sx:22,dy:24,y0:36,balls:[],flash:{},hit:{},raf:0,last:0};
 const plc=$('#pl-cv'),px=plc.getContext('2d');px.imageSmoothingEnabled=false;
 const pegXY=(s,j)=>[PL.W/2+(j-s/2)*PL.sx,PL.y0+s*PL.dy];
 function plColor(m){return m>=10?'#c86f61':m>=3?'#d59462':m>=1.2?'#e1ba76':m>=1?'#b0b587':'#918782'}
-function plDraw(){const{W,H}=PL;const pg=px.createLinearGradient(0,0,0,H);pg.addColorStop(0,'#745037');pg.addColorStop(1,'#382626');px.fillStyle=pg;px.fillRect(0,0,W,H);
-  for(let x=0;x<W;x+=32){
-    px.fillStyle='#261a1a';px.fillRect(x,0,2,H);
-    px.fillStyle='#d9975d31';px.fillRect(x+2,0,1,H);
-    for(let y=10;y<H;y+=23){
-      px.fillStyle='#1f181832';px.fillRect(x+4+(y*3%13),y,1,8+(x+y)%11);
-    }
+const forgeBoard=tableArt.forgeBoard(PL.W,PL.H);
+function plDraw(){
+  const {W}=PL;
+  px.drawImage(forgeBoard,0,0);
+  for(let row=0;row<10;row++)for(let col=0;col<=row;col++){
+    const [x,y]=pegXY(row,col);
+    tableArt.brassPeg(px,x,y,PL.hit[row+','+col]>0);
   }
-  px.fillStyle='#9f7047';px.fillRect(2,2,W-4,2);px.fillRect(2,H-4,W-4,2);
-  for(let s=0;s<10;s++)for(let j=0;j<=s;j++){const[x,y]=pegXY(s,j),h=PL.hit[s+','+j]>0;if(h){px.fillStyle='#e7af655c';px.fillRect(Math.round(x-6),Math.round(y-6),12,12)}px.fillStyle=h?'#ffe9ae':'#d3a875';const z=h?5:3;px.fillRect(Math.round(x-z/2),Math.round(y-z/2),z,z)}
   const ml=plMults($('#pl-risk').value);px.font='bold 8px monospace';px.textAlign='center';px.textBaseline='middle';
   ml.forEach((m,k)=>{const x=W/2+(k-5)*PL.sx,y=PL.y0+10*PL.dy-2,f=PL.flash[k]>0;px.fillStyle=f?'#fff':plColor(m);px.fillRect(Math.round(x-10),y,20,18+(f?3:0));px.fillStyle='rgba(255,255,255,.4)';px.fillRect(Math.round(x-10),y,20,2);px.fillStyle='rgba(0,0,0,.3)';px.fillRect(Math.round(x-10),y+16+(f?3:0),20,2);
     px.fillStyle='#07030f';px.fillText(String(m),Math.round(x),y+10)});
@@ -887,7 +889,12 @@ function newShoe(){shoe=[];for(let d=0;d<6;d++)for(let s=0;s<4;s++)for(let r=0;r
 const bjDraw=()=>{if(shoe.length<52)newShoe();return shoe.pop()};
 const bjVal=c=>c.r===0?11:Math.min(10,c.r+1);
 function bjTot(h){let t=0,a=0;h.forEach(c=>{t+=bjVal(c);if(c.r===0)a++});while(t>21&&a>0){t-=10;a--}return t}
-const cardH=(c,hid)=>hid?'<div class="pc back"></div>':`<div class="pc ${c.s===1||c.s===3?'r':''}"><b>${RK[c.r]}</b>${im(SU[c.s])}</div>`;
+const felt=$('#g-blackjack .felt');
+felt.style.setProperty('--card-face',`url("${tableArt.card(false)}")`);
+felt.style.setProperty('--card-back',`url("${tableArt.card(true)}")`);
+const suits=['pique','cœur','trèfle','carreau'];
+const cardH=(c,hid)=>hid?'<div class="pc back" role="img" aria-label="Carte cachée"></div>':
+  `<div class="pc ${c.s===1||c.s===3?'r':''}" role="img" aria-label="${RK[c.r]} de ${suits[c.s]}"><b class="card-rank">${RK[c.r]}</b>${im(SU[c.s],'card-suit')}<b class="card-rank mirrored" aria-hidden="true">${RK[c.r]}</b></div>`;
 let BJ={on:false,bet:0,p:[],d:[],busy:false};
 function bjRender(hide){
   $('#bj-d').innerHTML=BJ.d.map((c,i)=>cardH(c,hide&&i===1)).join('');
@@ -953,23 +960,46 @@ $('#rl-again').onclick=()=>{if(!RL.last){toast('Aucune mise précédente');retur
 const RLS=140,RLC=$('#rl-cv'),rlx=RLC.getContext('2d'),RLA=Math.PI*2/37,RPR=new Float32Array(RLS*RLS),RPA=new Float32Array(RLS*RLS);
 for(let y=0;y<RLS;y++)for(let x=0;x<RLS;x++){const dx=x+.5-RLS/2,dy=y+.5-RLS/2;RPR[y*RLS+x]=Math.hypot(dx,dy);RPA[y*RLS+x]=Math.atan2(dy,dx)}
 const RLCOL={red:[138,48,53],black:[34,28,32],green:[45,103,76]};
-function rlDraw(rot,ball){const img=rlx.createImageData(RLS,RLS),d=img.data;
-  for(let i=0;i<RLS*RLS;i++){const r=RPR[i];if(r>68)continue;let c;
-    if(r>63)c=r>66?[122,74,42]:[197,145,78];
-    else if(r>45){let l=(RPA[i]-rot)%(Math.PI*2);if(l<0)l+=Math.PI*2;const f=l/RLA,idx=Math.floor(f)%37;
-      c=(f%1<.07)?[197,145,78]:RLCOL[rcolor(RORDER[idx])]}
-    else if(r>38)c=[72,43,33];
-    else{const sp=Math.abs(Math.sin((RPA[i]-rot*.5)*2));c=r<7?[243,214,156]:(sp<.14&&r>10)?[122,74,42]:r<12?[151,100,58]:r<22?[197,145,78]:[129,82,48]}
-    const k=1+(1-((i%RLS)+((i/RLS)|0))/RLS)*.3;d[i*4]=Math.min(255,c[0]*k);d[i*4+1]=Math.min(255,c[1]*k);d[i*4+2]=Math.min(255,c[2]*k);d[i*4+3]=255}
+const rimColors=[[56,38,38],[99,62,43],[158,108,60],[205,155,88],[93,59,48],[41,34,40]];
+function rlDraw(rot,ball){
+  const img=rlx.createImageData(RLS,RLS),d=img.data;
+  for(let i=0;i<RLS*RLS;i++){
+    const r=RPR[i];
+    if(r>68)continue;
+    const a=RPA[i],segment=((a-rot+Math.PI*2)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)/RLA;
+    let color;
+    if(r>66)color=rimColors[0];
+    else if(r>63)color=rimColors[2];
+    else if(r>60)color=rimColors[3];
+    else if(r>55)color=rimColors[4];
+    else if(r>51)color=rimColors[0];
+    else if(r>39){
+      color=segment%1<.10?rimColors[3]:RLCOL[rcolor(RORDER[Math.floor(segment)%37])];
+    }else if(r>36)color=rimColors[3];
+    else if(r>31)color=rimColors[1];
+    else {
+      const spoke=Math.abs(Math.sin((a-rot)*2))<.17;
+      color=r<7?[240,206,143]:r<10?rimColors[2]:spoke?rimColors[3]:r>25?rimColors[4]:rimColors[1];
+    }
+    const shade=a>-2.9&&a<-.4?1.12:a>.45&&a<2.8?.83:1;
+    const offset=i*4;
+    d[offset]=color[0]*shade;d[offset+1]=color[1]*shade;d[offset+2]=color[2]*shade;d[offset+3]=255;
+  }
   rlx.putImageData(img,0,0);
-  if(ball){const bx=Math.round(RLS/2+Math.cos(ball.a)*ball.r),by=Math.round(RLS/2+Math.sin(ball.a)*ball.r);rlx.fillStyle='rgba(0,0,0,.45)';rlx.fillRect(bx-2,by-1,6,6);rlx.fillStyle='#07030f';rlx.fillRect(bx-3,by-3,6,6);rlx.fillStyle='#fff';rlx.fillRect(bx-2,by-2,4,4);rlx.fillStyle='#b9b9c9';rlx.fillRect(bx,by,2,2)}}
+  if(ball){
+    const x=Math.round(RLS/2+Math.cos(ball.a)*ball.r),y=Math.round(RLS/2+Math.sin(ball.a)*ball.r);
+    rlx.fillStyle='#211922';rlx.fillRect(x-3,y-2,7,7);
+    rlx.fillStyle='#c9a981';rlx.fillRect(x-2,y-2,5,5);
+    rlx.fillStyle='#fdf0c9';rlx.fillRect(x-2,y-2,3,2);
+  }
+}
 rlDraw(0);
 function rlSpin(){if(RL.busy)return;const tot=rlTotal();if(!tot){toast('Posez au moins un jeton');return}if(tot>S.bal){toast('Pas assez de pièces');return}
   spend('Roulette',tot);RL.busy=true;RL.last=Object.assign({},RL.bets);RL.hit=-1;rlRender();
   const num=rnd(37),idx=RORDER.indexOf(num),w0=RL.rot,W=Math.PI*2*(3+Math.random()*2),K=Math.PI*2*9,pocket=(idx+.5)*RLA,dur=5200,t0=performance.now(),m=$('#rl-msg');
   m.className='msg';m.textContent='Rien ne va plus...';$('#rl-n').textContent='...';$('#rl-n').className='';let lt=0;
   (function f(now){const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3),rot=w0+W*e;
-    let r=66;if(p>.6){const q=(p-.6)/.4;r=66-10*q+Math.abs(Math.sin(q*18))*(1-q)*5}
+    let r=58;if(p>.6){const q=(p-.6)/.4;r=58-13*q+Math.abs(Math.sin(q*18))*(1-q)*5}
     rlDraw(rot,{a:rot+pocket+K*(1-e),r});if(now-lt>110&&p<.9){lt=now;sfx.tick()}
     if(p<1){requestAnimationFrame(f);return}
     RL.rot=rot%(Math.PI*2);RL.busy=false;RL.hit=num;
