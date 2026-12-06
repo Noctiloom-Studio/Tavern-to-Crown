@@ -18,16 +18,59 @@
 .hud .rank small { font-size:10px; text-align:right; }
 .hud .rank progress { grid-column:1/-1; }
 .purse .bal { border:0; background:none; padding:3px; }
-.topnav { padding:3px; gap:3px; }
+.topnav {
+  --nav-cut:5px;
+  padding:4px;
+  gap:4px;
+  border:1px solid #825942;
+  border-radius:0;
+  background:#21151b;
+  box-shadow:inset 0 0 0 1px #36231f,0 2px 0 #140e14;
+  clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px);
+}
 .topnav button {
-  display:grid;place-items:center;gap:1px;
-  min-height:46px;padding:2px 6px 4px;font-size:14px;
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  place-content:center;
+  justify-items:center;
+  gap:1px;
+  min-height:46px;
+  padding:2px 4px 3px;
+  border:0;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+  color:#eddbb6;
+  font:700 14px/1.1 Georgia,serif;
 }
+.topnav button+button { border-inline-start:1px solid #66443566; }
+.topnav button::before,.topnav button::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  clip-path:polygon(var(--nav-cut) 0,calc(100% - var(--nav-cut)) 0,100% var(--nav-cut),100% calc(100% - var(--nav-cut)),calc(100% - var(--nav-cut)) 100%,var(--nav-cut) 100%,0 calc(100% - var(--nav-cut)),0 var(--nav-cut));
+  pointer-events:none;
+}
+.topnav button::before { inset:0; }
+.topnav button::after { inset:1px; }
 .topnav button[aria-pressed=true] {
-  background:linear-gradient(#424d32,#303a2b);
-  border-color:#a48b56;
+  background:none;
+  border-color:transparent;
+  color:#fff1cc;
 }
-.topnav .interface-icon { --interface-size:23px; }
+.topnav button[aria-pressed=true]::before { background:#a39053; }
+.topnav button[aria-pressed=true]::after {
+  background:linear-gradient(#56613a 2px,#3e4828 2px 52%,#353e23 52%);
+  box-shadow:inset 0 -2px #252a19;
+}
+.topnav button:focus-visible { outline:2px solid #f3cb81; outline-offset:-2px; }
+.topnav .interface-icon {
+  --interface-size:24px;
+  background:url("../assets/menu-taverne.png") left top/300% 100% no-repeat;
+}
+.topnav [data-interface-icon=helmet] { background-position:50% 0; }
+.topnav [data-interface-icon=cog] { background-position:100% 0; }
 
 /* Rooms and illustrated table cards. */
 #hall { display:grid;gap:7px; }
