@@ -70,10 +70,21 @@
 #g-mines .ctrl, #g-plinko .ctrl, #g-crash .ctrl { grid-template-columns: minmax(0,1.5fr) minmax(85px,1fr); align-items: end; }
 #g-mines #mn-go,#g-plinko #pl-go,#g-crash #cr-go { grid-column: 1/-1; }
 
-#g-dice .dicebox { padding: 11px 15px 8px; }
-#g-dice .dice-result { width: 100%; border-color: #b3875a66; }
+#g-dice .dicebox {
+  padding: 11px 15px 8px;
+  border: 0;
+  box-shadow: none;
+  background:
+    linear-gradient(#21171b33,#21171b70),
+    #3c2923 url("../assets/surfaces-ateliers.webp") 34.375% 8.3333% / 500% 250% no-repeat;
+}
+#g-dice .dice-result { width: 100%; border: 0; }
 #g-dice .bar, #g-dice .scale { width: 95%; }
-#g-dice #dice-object { background:#312126d9; }
+#g-dice #dice-object {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
 #g-dice .die-n { min-width: 95px; font-size: 38px; }
 #g-dice .ctrl .field:has(#dc-t) {
   display: grid;
